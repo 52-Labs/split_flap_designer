@@ -133,7 +133,10 @@ export async function captureDisplayAsImage(
     // Convert the generated data URL to a Blob for downloading
     const blob = await (await fetch(dataUrl)).blob();
     const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
-    const filename = `${config.filename}-${timestamp}.${format}`;
+    
+    // Use proper file extension - transparent PNG should still use .png
+    const fileExtension = format === 'png-transparent' ? 'png' : format;
+    const filename = `${config.filename}-${timestamp}.${fileExtension}`;
 
     const result: ExportResult = {
       id: `export-${Date.now()}`,

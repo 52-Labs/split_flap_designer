@@ -75,7 +75,7 @@ export const DEFAULT_THEME: ThemeConfig = PRESET_THEMES[0]; // Classic Dark
 
 // Export System Constants - Task 2.1
 export const DEFAULT_EXPORT_CONFIG = {
-  format: 'png' as const,
+  format: 'png-transparent' as const,
   quality: 0.9,
   scale: 1,
   filename: 'split-flap-display',
