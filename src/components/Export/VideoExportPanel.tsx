@@ -19,6 +19,7 @@ import {
 export function VideoExportPanel() {
   const { 
     state, 
+    updateConfig,
     setVideoRecording,
     setVideoPaused,
     setVideoProgress, 
@@ -65,11 +66,17 @@ export function VideoExportPanel() {
   const handleStartRecording = useCallback(async () => {
     if (validationErrors.length > 0 || !supportInfo.supported) return;
     
+    // Target the FlapDisplay component specifically, or fallback to preview-display
+    const flapDisplayElement = document.querySelector('.preview-display .FlapDisplay') as HTMLElement;
     const previewElement = document.querySelector('.preview-display') as HTMLElement;
-    if (!previewElement) {
+    const elementToCapture = flapDisplayElement || previewElement;
+    
+    if (!elementToCapture) {
       alert('Preview element not found. Please ensure the display is visible.');
       return;
     }
+
+    console.log('Video recording will capture element:', elementToCapture.className);
 
     try {
       resetVideoState();
@@ -82,28 +89,54 @@ export function VideoExportPanel() {
         onFrameUpdate: setVideoRecordedFrames
       };
 
+      // Create text update callback to trigger animations during recording
+      const updateTextCallback = (newText: string) => {
+        // Update the builder context to trigger React re-render with new text
+        // This will cause the FlapDisplay to animate to the new text
+        updateConfig({ text: newText });
+      };
+
       if (videoConfig.loop) {
         const result = await createLoopVideo(
-          previewElement,
+          elementToCapture,
           videoConfig,
           state.config,
           state.theme,
-          callbacks
+          callbacks,
+          updateTextCallback
         );
         addVideoExportResult(result);
       } else {
         recorderRef.current = await startVideoRecording(
-          previewElement,
+          elementToCapture,
           videoConfig,
           state.config,
           state.theme,
-          callbacks
+          callbacks,
+          updateTextCallback
         );
       }
 
     } catch (error) {
       console.error('Video recording failed:', error);
-      alert('Video recording failed. Please try again.');
+      
+      // Provide more specific error messages based on the error type
+      let errorMessage = 'Video recording failed. ';
+      if (error instanceof Error) {
+        if (error.message.includes('MediaRecorder')) {
+          errorMessage += 'Your browser may not support video recording. Please try a different browser.';
+        } else if (error.message.includes('captureStream')) {
+          errorMessage += 'Canvas video capture is not supported in your browser.';
+        } else if (error.message.includes('html-to-image')) {
+          errorMessage += 'Failed to capture the display. Please try again or try a different theme.';
+        } else {
+          errorMessage += error.message;
+        }
+      } else {
+        errorMessage += 'Please try again.';
+      }
+      
+      alert(errorMessage);
       setVideoRecording(false);
     }
   }, [videoConfig, validationErrors, supportInfo, state, setVideoRecording, setVideoProgress, setVideoTimeRemaining, setVideoCurrentCycle, setVideoRecordedFrames, addVideoExportResult, resetVideoState]);

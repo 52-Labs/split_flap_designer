@@ -1,9 +1,12 @@
 import { VideoExportConfig, VideoExportResult, SplitFlapConfig, ThemeConfig, VideoFormat } from '../types';
 import { saveAs } from 'file-saver';
+import { toPng } from 'html-to-image';
 
 /**
  * Animation Recording Infrastructure for split flap displays
  * Implementation of Task 2.2 requirements using MediaRecorder API with Canvas streams
+ * Fixed to use proper DOM capture similar to successful image export implementation
+ * Enhanced to trigger actual split flap animations during recording
  */
 
 interface RecordingCallbacks {
@@ -11,6 +14,12 @@ interface RecordingCallbacks {
   onTimeUpdate?: (timeRemaining: number) => void;
   onCycleUpdate?: (currentCycle: number) => void;
   onFrameUpdate?: (frameCount: number) => void;
+}
+
+interface AnimationSequence {
+  texts: string[];
+  currentIndex: number;
+  lastChangeTime: number;
 }
 
 export class VideoRecorder {
@@ -24,19 +33,154 @@ export class VideoRecorder {
   private pausedTime: number = 0;
   private isRecordingActive = false;
   private isPaused = false;
+  private fontEmbedCSS: string = '';
+  private animationSequence: AnimationSequence;
+  private originalText: string;
 
   constructor(
     private element: HTMLElement,
     private config: VideoExportConfig,
     private displayConfig: SplitFlapConfig,
     private theme: ThemeConfig,
-    private callbacks: RecordingCallbacks = {}
-  ) {}
+    private callbacks: RecordingCallbacks = {},
+    private updateTextCallback?: (newText: string) => void
+  ) {
+    this.originalText = displayConfig.text;
+    this.animationSequence = this.generateAnimationSequence();
+  }
+
+  /**
+   * Generate a sequence of text values to create animations
+   */
+  private generateAnimationSequence(): AnimationSequence {
+    const baseText = this.displayConfig.text;
+    const characterSet = this.displayConfig.characterSet;
+    const length = Math.min(baseText.length, this.displayConfig.length);
+    
+    // Create variations of the text to trigger animations
+    const texts: string[] = [];
+    
+    // Start with random scramble
+    let scrambleText = '';
+    for (let i = 0; i < length; i++) {
+      const randomChar = characterSet[Math.floor(Math.random() * characterSet.length)];
+      scrambleText += randomChar;
+    }
+    texts.push(scrambleText);
+    
+    // Generate animation cycles
+    for (let cycle = 0; cycle < this.config.cycles; cycle++) {
+      // Progressive reveal of the target text
+      let revealText = scrambleText;
+      for (let i = 0; i < baseText.length; i++) {
+        // Reveal one character at a time
+        revealText = revealText.substring(0, i) + baseText[i] + revealText.substring(i + 1);
+        texts.push(revealText);
+        
+        // Add some random flickers for dramatic effect
+        if (Math.random() < 0.3) {
+          let flickerText = revealText;
+          const flickerPos = Math.floor(Math.random() * flickerText.length);
+          const flickerChar = characterSet[Math.floor(Math.random() * characterSet.length)];
+          flickerText = flickerText.substring(0, flickerPos) + flickerChar + flickerText.substring(flickerPos + 1);
+          texts.push(flickerText);
+          texts.push(revealText); // Back to the reveal state
+        }
+      }
+      
+      // Hold on final text for a moment
+      texts.push(baseText);
+      texts.push(baseText);
+      
+      // If not the last cycle, scramble again for next cycle
+      if (cycle < this.config.cycles - 1) {
+        for (let i = 0; i < 3; i++) {
+          let newScramble = '';
+          for (let j = 0; j < length; j++) {
+            const randomChar = characterSet[Math.floor(Math.random() * characterSet.length)];
+            newScramble += randomChar;
+          }
+          texts.push(newScramble);
+          scrambleText = newScramble;
+        }
+      }
+    }
+    
+    // End with the final text
+    texts.push(baseText);
+    
+    console.log('Generated animation sequence:', texts);
+    
+    return {
+      texts,
+      currentIndex: 0,
+      lastChangeTime: 0
+    };
+  }
+
+  /**
+   * Get the FlapDisplay React component instance to trigger animations
+   */
+  private getFlapDisplayComponent(): any {
+    // Try to find the React fiber node for the FlapDisplay component
+    const flapElement = this.element.querySelector('[class*="FlapDisplay"], [data-testid*="flap"]') || this.element;
+    
+    // Access React fiber (this is a bit hacky but necessary for triggering animations)
+    const fiberKey = Object.keys(flapElement).find(key => key.startsWith('__reactInternalInstance') || key.startsWith('__reactFiber'));
+    
+    if (fiberKey) {
+      return (flapElement as any)[fiberKey];
+    }
+    
+    return null;
+  }
+
+  /**
+   * Trigger animation by changing the text value
+   */
+  private triggerAnimation(newText: string): void {
+    try {
+      // Method 1: Use React callback if available (preferred method)
+      if (this.updateTextCallback) {
+        this.updateTextCallback(newText);
+        return;
+      }
+      
+      // Method 2: Try to update via custom event
+      const event = new CustomEvent('updateSplitFlapText', { 
+        detail: { text: newText },
+        bubbles: true 
+      });
+      this.element.dispatchEvent(event);
+      
+      // Method 3: Direct DOM manipulation as fallback
+      const flapElements = this.element.querySelectorAll('[data-kind="digit"]');
+      flapElements.forEach((el, index) => {
+        if (index < newText.length) {
+          // Trigger animation by briefly changing content
+          el.textContent = newText[index];
+          
+          // Force reflow to trigger animation
+          el.getBoundingClientRect();
+          
+          // Add a temporary class to trigger CSS animations
+          el.classList.add('animating');
+          setTimeout(() => el.classList.remove('animating'), 100);
+        }
+      });
+      
+    } catch (error) {
+      console.warn('Failed to trigger animation:', error);
+    }
+  }
 
   /**
    * Initialize recording infrastructure with Canvas stream
    */
   async initializeRecording(): Promise<void> {
+    // Pre-load and embed Google Font data for consistent rendering
+    await this.loadAndEmbedFonts();
+
     // Create canvas for recording
     const rect = this.element.getBoundingClientRect();
     this.canvas = document.createElement('canvas');
@@ -61,6 +205,47 @@ export class VideoRecorder {
 
     this.setupMediaRecorderEvents();
     this.recordedChunks = [];
+  }
+
+  /**
+   * Load and embed Google Fonts for consistent rendering across frames
+   */
+  private async loadAndEmbedFonts(): Promise<void> {
+    const fontUrl = 'https://fonts.googleapis.com/css2?family=Share:wght@400;700&display=swap';
+    
+    try {
+      const fontResponse = await fetch(fontUrl);
+      const fontCSS = await fontResponse.text();
+      
+      // Extract font URLs and convert them to base64
+      const fontUrls = fontCSS.match(/url\([^)]+\)/g) || [];
+      let embeddedFontCSS = fontCSS;
+      
+      for (const urlMatch of fontUrls) {
+        const url = urlMatch.replace(/url\(([^)]+)\)/, '$1').replace(/['"]/g, '');
+        if (url.startsWith('http')) {
+          try {
+            const fontDataResponse = await fetch(url);
+            const fontData = await fontDataResponse.arrayBuffer();
+            const base64Font = btoa(String.fromCharCode(...new Uint8Array(fontData)));
+            const mimeType = url.includes('.woff2') ? 'font/woff2' : 'font/woff';
+            const dataUrl = `data:${mimeType};base64,${base64Font}`;
+            embeddedFontCSS = embeddedFontCSS.replace(urlMatch, `url(${dataUrl})`);
+          } catch (fontError) {
+            console.warn('Failed to embed font:', url, fontError);
+          }
+        }
+      }
+      
+      this.fontEmbedCSS = embeddedFontCSS;
+    } catch (error) {
+      console.warn('Failed to load font CSS:', error);
+      this.fontEmbedCSS = '';
+    }
+
+    // Wait for fonts to fully load
+    await document.fonts.ready;
+    await new Promise(resolve => setTimeout(resolve, 200));
   }
 
   /**
@@ -130,8 +315,11 @@ export class VideoRecorder {
     // Start MediaRecorder
     this.mediaRecorder.start(100); // Collect data every 100ms
 
-    // Start frame capture loop
-    this.startFrameCapture();
+    // Start frame capture loop (now async)
+    this.startFrameCapture().catch(error => {
+      console.error('Frame capture failed:', error);
+      this.stopRecording();
+    });
   }
 
   /**
@@ -142,7 +330,11 @@ export class VideoRecorder {
       this.isPaused = true;
       this.mediaRecorder.pause();
       if (this.animationId) {
-        cancelAnimationFrame(this.animationId);
+        // Handle both requestAnimationFrame and setTimeout
+        if (typeof this.animationId === 'number') {
+          clearTimeout(this.animationId);
+        }
+        this.animationId = null;
       }
     }
   }
@@ -155,7 +347,10 @@ export class VideoRecorder {
       this.isPaused = false;
       this.pausedTime += performance.now() - this.startTime;
       this.mediaRecorder.resume();
-      this.startFrameCapture();
+      this.startFrameCapture().catch(error => {
+        console.error('Frame capture failed on resume:', error);
+        this.stopRecording();
+      });
     }
   }
 
@@ -165,7 +360,11 @@ export class VideoRecorder {
   stopRecording(): void {
     this.isRecordingActive = false;
     if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
+      // Handle both requestAnimationFrame and setTimeout
+      if (typeof this.animationId === 'number') {
+        clearTimeout(this.animationId);
+      }
+      this.animationId = null;
     }
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
@@ -175,7 +374,7 @@ export class VideoRecorder {
   /**
    * Frame capture loop with animation cycle management
    */
-  private startFrameCapture(): void {
+  private async startFrameCapture(): Promise<void> {
     if (!this.isRecordingActive || this.isPaused) return;
 
     const currentTime = performance.now() - this.startTime - this.pausedTime;
@@ -193,94 +392,100 @@ export class VideoRecorder {
     const currentCycle = Math.floor((currentTime / 1000) / cycleTime) + 1;
     this.callbacks.onCycleUpdate?.(Math.min(currentCycle, this.config.cycles));
 
-    // Capture frame
-    this.captureFrame();
+         // Trigger animation if it's time for the next text in the sequence
+     const changeInterval = (this.config.duration * 1000) / this.animationSequence.texts.length;
+     const nextChangeTime = this.animationSequence.currentIndex * changeInterval;
+     
+     if (currentTime >= nextChangeTime && this.animationSequence.currentIndex < this.animationSequence.texts.length) {
+       const nextText = this.animationSequence.texts[this.animationSequence.currentIndex];
+       console.log(`Triggering animation ${this.animationSequence.currentIndex}: "${nextText}"`);
+       this.triggerAnimation(nextText);
+       this.animationSequence.currentIndex++;
+       
+       // Wait a bit for the animation to start before capturing
+       await new Promise(resolve => setTimeout(resolve, 100));
+     }
+
+    // Capture frame (now async) with throttling based on framerate
+    const frameInterval = 1000 / this.config.framerate;
+    const frameTime = Math.floor(currentTime / frameInterval) * frameInterval;
+    
+    // Only capture frame if we're at the right time interval
+    if (Math.abs(currentTime % frameInterval) < 16.67) { // ~60fps tolerance
+      await this.captureFrame();
+    }
 
     // Continue loop if recording
     if (currentTime < this.config.duration * 1000) {
-      this.animationId = requestAnimationFrame(() => this.startFrameCapture());
+      // Use setTimeout for more precise timing control
+      const nextFrameTime = frameInterval / 4; // Quarter frame interval for smooth checks
+      this.animationId = setTimeout(() => this.startFrameCapture(), nextFrameTime) as any;
     } else {
       this.stopRecording();
     }
   }
 
   /**
-   * Capture current frame to canvas
+   * Capture current frame to canvas using proper DOM capture
    */
-  private captureFrame(): void {
+  private async captureFrame(): Promise<void> {
     if (!this.ctx || !this.canvas) return;
 
-    // Clear canvas
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    try {
+      // Use html-to-image to capture the current state of the DOM element
+      // This ensures we get the actual rendered appearance with all styling and animations
+      const options = {
+        backgroundColor: this.theme.background,
+        quality: this.config.quality,
+        pixelRatio: 1, // Force 1:1 pixel ratio to prevent scaling issues
+        width: this.element.offsetWidth,
+        height: this.element.offsetHeight,
+        fontEmbedCSS: this.fontEmbedCSS,
+        skipFonts: false,
+        filter: (node: HTMLElement) => (node.tagName !== 'i' && node.tagName !== 'script'),
+        cacheBust: true,
+        includeQueryParams: true
+      };
 
-    // Set background
-    this.ctx.fillStyle = this.theme.background;
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-    // Get element bounds for scaling
-    const rect = this.element.getBoundingClientRect();
-    const scaleX = this.canvas.width / rect.width;
-    const scaleY = this.canvas.height / rect.height;
-
-    // Apply scaling
-    this.ctx.save();
-    this.ctx.scale(scaleX, scaleY);
-
-    // Use html2canvas-like approach for rendering
-    this.renderElementToCanvas();
-
-    this.ctx.restore();
-
-    // Update frame count
-    const frameCount = Math.floor((performance.now() - this.startTime) / (1000 / this.config.framerate));
-    this.callbacks.onFrameUpdate?.(frameCount);
-  }
-
-  /**
-   * Render DOM element to canvas (simplified version)
-   */
-  private renderElementToCanvas(): void {
-    if (!this.ctx) return;
-
-    // This is a simplified rendering approach
-    // In production, you might want to use html2canvas for each frame
-    // or implement more sophisticated DOM-to-canvas rendering
-
-    // For now, we'll create a basic representation
-    const splitFlapElements = this.element.querySelectorAll('[data-kind="digit"]');
-    
-    splitFlapElements.forEach((element, index) => {
-      const rect = element.getBoundingClientRect();
-      const elementRect = this.element.getBoundingClientRect();
+      // Capture the DOM element as PNG data URL
+      const dataUrl = await toPng(this.element, options);
       
-      const x = rect.left - elementRect.left;
-      const y = rect.top - elementRect.top;
-      
-      // Render split flap character
-      if (this.ctx) {
-        this.ctx.fillStyle = this.theme.background;
-        this.ctx.fillRect(x, y, rect.width, rect.height);
-        
-        this.ctx.fillStyle = '#ffffff'; // Text color
-        this.ctx.font = `${this.theme.fontSize} ${this.theme.fontFamily}`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        
-        const text = element.textContent || '';
-        this.ctx.fillText(text, x + rect.width / 2, y + rect.height / 2);
-      }
-    });
+      // Create image from data URL
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+
+      // Clear canvas and draw the captured image
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.ctx.drawImage(img, 0, 0, this.canvas.width, this.canvas.height);
+
+      // Update frame count
+      const frameCount = Math.floor((performance.now() - this.startTime) / (1000 / this.config.framerate));
+      this.callbacks.onFrameUpdate?.(frameCount);
+
+    } catch (error) {
+      console.warn('Failed to capture frame:', error);
+      // Fallback to background color if capture fails
+      this.ctx.fillStyle = this.theme.background;
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    }
   }
 
   /**
    * Finalize recording and create download
    */
   private async finalizeRecording(): Promise<VideoExportResult> {
-    const blob = new Blob(this.recordedChunks, { type: 'video/webm' });
+    // Use the detected MIME type for the blob
+    const mimeType = this.getSupportedMimeType();
+    const blob = new Blob(this.recordedChunks, { type: mimeType });
     
-    // Generate filename with timestamp
+    // Generate filename with timestamp and correct extension
     const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
-    const filename = `${this.config.filename}-${timestamp}.${this.config.format}`;
+    const fileExtension = this.config.format === 'mp4' ? 'mp4' : 'webm';
+    const filename = `${this.config.filename}-${timestamp}.${fileExtension}`;
 
     // Create export result
     const result: VideoExportResult = {
@@ -310,15 +515,25 @@ export class VideoRecorder {
   }
 
   /**
-   * Cleanup recording resources
+   * Cleanup recording resources and restore original text
    */
   cleanup(): void {
     if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
+      // Handle both requestAnimationFrame and setTimeout
+      if (typeof this.animationId === 'number') {
+        clearTimeout(this.animationId);
+      }
+      this.animationId = null;
     }
     if (this.stream) {
       this.stream.getTracks().forEach(track => track.stop());
     }
+    
+    // Restore original text
+    if (this.updateTextCallback) {
+      this.updateTextCallback(this.originalText);
+    }
+    
     this.canvas = null;
     this.ctx = null;
     this.stream = null;
@@ -334,9 +549,10 @@ export async function startVideoRecording(
   config: VideoExportConfig,
   displayConfig: SplitFlapConfig,
   theme: ThemeConfig,
-  callbacks: RecordingCallbacks = {}
+  callbacks: RecordingCallbacks = {},
+  updateTextCallback?: (newText: string) => void
 ): Promise<VideoRecorder> {
-  const recorder = new VideoRecorder(element, config, displayConfig, theme, callbacks);
+  const recorder = new VideoRecorder(element, config, displayConfig, theme, callbacks, updateTextCallback);
   await recorder.initializeRecording();
   await recorder.startRecording();
   return recorder;
@@ -350,7 +566,8 @@ export async function createLoopVideo(
   config: VideoExportConfig,
   displayConfig: SplitFlapConfig,
   theme: ThemeConfig,
-  callbacks: RecordingCallbacks = {}
+  callbacks: RecordingCallbacks = {},
+  updateTextCallback?: (newText: string) => void
 ): Promise<VideoExportResult> {
   // Modify config for loop creation
   const loopConfig = {
@@ -359,7 +576,7 @@ export async function createLoopVideo(
     loop: true
   };
 
-  const recorder = new VideoRecorder(element, loopConfig, displayConfig, theme, callbacks);
+  const recorder = new VideoRecorder(element, loopConfig, displayConfig, theme, callbacks, updateTextCallback);
   await recorder.initializeRecording();
   
   // Start recording and return promise that resolves when complete
