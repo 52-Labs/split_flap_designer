@@ -1,0 +1,42 @@
+---
+alwaysApply: true
+---
+
+# Git Rules
+
+
+rules:
+  - description: "Feature Branch Workflow"
+    if:
+      branch: "feature/*"
+    then:
+      - "Link all commits to an issue or task in the commit message."
+      - "Do NOT merge directly to 'main' or 'staging' without a PR."
+      - "Pushes to feature branches should trigger Vercel Preview Deployments."
+      - "When ready for QA, open a PR into 'staging'."
+
+  - description: "Staging Branch Workflow"
+    if:
+      branch: "staging"
+    then:
+      - "Only merge into 'staging' via PR from feature/* branches."
+      - "No direct commits unless marked '[HOTFIX]'."
+      - "Ensure QA tests pass before merging into 'main'."
+      - "Deployments from this branch go to the Vercel Staging Environment."
+
+  - description: "Production Branch Workflow"
+    if:
+      branch: "main"
+    then:
+      - "Only merge into 'main' via PR from 'staging'."
+      - "Direct commits are blocked."
+      - "Deployments from this branch go to Vercel Production."
+      - "Ensure staging deployment is successful before merging."
+
+  - description: "General Commit Rules"
+    if:
+      any_branch: true
+    then:
+      - "Use clear, descriptive commit messages."
+      - "Reference issue numbers when possible."
+      - "Avoid committing secrets or `.env` files."

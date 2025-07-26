@@ -9,7 +9,7 @@ import { ExportPanel, VideoExportPanel } from './components/Export';
 function App() {
   return (
     <BuilderProvider>
-      <div className="app">
+      <div className="app" style={{ background: "black" }}>
         <header className="app-header">
           <h1>Split Flap Display Builder</h1>
           <p>Create custom split-flap displays with real-time preview, image export, and video recording</p>

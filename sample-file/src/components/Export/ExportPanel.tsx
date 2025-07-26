@@ -52,37 +52,24 @@ export function ExportPanel() {
   const handleExport = useCallback(async () => {
     if (validationErrors.length > 0) return;
     
-    // Find the preview element - be more specific about what we want to capture
-    const previewElement = document.querySelector('.preview-display') as HTMLElement;
-    if (!previewElement) {
+    // --- FIX FOR ISSUE #3: Better element selection and timing ---
+    // Target the most specific container for the split-flap display
+    const elementToCapture = document.querySelector('.preview-display .FlapDisplay') as HTMLElement || 
+                           document.querySelector('.preview-display') as HTMLElement;
+
+    if (!elementToCapture) {
       alert('Preview element not found. Please ensure the display is visible.');
       return;
     }
 
-    // Debug: Check what's in the preview element
-    console.log('Preview element found:', previewElement);
-    console.log('Preview element dimensions:', previewElement.offsetWidth, 'x', previewElement.offsetHeight);
-    console.log('Preview element children:', previewElement.children.length);
-    console.log('Split flap elements in preview:', previewElement.querySelectorAll('[data-kind]').length);
-    
-    // Find the actual FlapDisplay component - this should be what we capture
-    const flapDisplayElement = previewElement.querySelector('[class*="split-flap"], .FlapDisplay, [data-testid]') as HTMLElement;
-    if (flapDisplayElement) {
-      console.log('Found FlapDisplay element:', flapDisplayElement);
-      console.log('FlapDisplay dimensions:', flapDisplayElement.offsetWidth, 'x', flapDisplayElement.offsetHeight);
-      console.log('FlapDisplay className:', flapDisplayElement.className);
-    }
-
-    // Let's try to capture just the FlapDisplay if it exists, otherwise the preview-display
-    const elementToCapture = flapDisplayElement || previewElement;
-    console.log('Element to capture:', elementToCapture.className, elementToCapture.offsetWidth, 'x', elementToCapture.offsetHeight);
+    console.log('Attempting to capture element:', elementToCapture.className);
 
     try {
       setExporting(true);
       setExportProgress(10);
 
-      // Wait a moment for any animations to complete
-      await new Promise(resolve => setTimeout(resolve, 200));
+      // Add a more substantial delay to ensure all animations and rendering are complete
+      await new Promise(resolve => setTimeout(resolve, 500));
       setExportProgress(25);
 
       const result = await captureDisplayAsImage(
