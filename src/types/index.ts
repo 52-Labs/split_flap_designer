@@ -15,6 +15,7 @@ export interface ThemeConfig {
   fontFamily: string;
   fontSize: string;
   characterSpacing: string;
+  customSplitFlapImage?: string; // Base64 data URL for custom split flap background image
 }
 
 // Export System Types - Task 2.1

@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useBuilder } from '../../context/BuilderContext';
 import { PRESET_THEMES } from '../../constants';
 import { ThemeConfig } from '../../types';
+import { validateSplitFlapImage, createImageThumbnail, ImageValidationResult } from '../../utils/exportUtils';
 
 export function ThemeSelector() {
   const { state, updateTheme } = useBuilder();
   const [isCustomMode, setIsCustomMode] = useState(false);
   const [customTheme, setCustomTheme] = useState<ThemeConfig>(state.theme);
+  const [imageError, setImageError] = useState<string>('');
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageThumbnail, setImageThumbnail] = useState<string>('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handlePresetChange = (theme: ThemeConfig) => {
     setIsCustomMode(false);
@@ -24,6 +29,62 @@ export function ThemeSelector() {
   const enableCustomMode = () => {
     setIsCustomMode(true);
     setCustomTheme(state.theme);
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setImageError('');
+    setImageUploading(true);
+
+    try {
+      const validation: ImageValidationResult = await validateSplitFlapImage(file);
+      
+      if (!validation.isValid) {
+        setImageError(validation.error || 'Invalid image');
+        setImageUploading(false);
+        return;
+      }
+
+      // Create thumbnail for preview
+      const thumbnail = await createImageThumbnail(validation.dataUrl!, 80);
+      setImageThumbnail(thumbnail);
+
+      // Update theme with custom image
+      const newTheme = { 
+        ...customTheme, 
+        customSplitFlapImage: validation.dataUrl,
+        name: 'Custom with Image'
+      };
+      setCustomTheme(newTheme);
+      
+      if (isCustomMode) {
+        updateTheme(newTheme);
+      }
+
+    } catch (error) {
+      setImageError('Failed to process image. Please try again.');
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const removeCustomImage = () => {
+    const newTheme = { ...customTheme };
+    delete newTheme.customSplitFlapImage;
+    setCustomTheme(newTheme);
+    setImageThumbnail('');
+    setImageError('');
+    
+    if (isCustomMode) {
+      updateTheme(newTheme);
+    }
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   return (
@@ -47,6 +108,7 @@ export function ThemeSelector() {
                 >
                   <span style={{ 
                     fontFamily: theme.fontFamily,
+                    fontSize: '16px', // Fixed size for preview cards
                     color: theme.background === '#f5f5f5' ? '#333' : '#fff'
                   }}>
                     ABC
@@ -102,7 +164,20 @@ export function ThemeSelector() {
                   onChange={(e) => {
                     const size = e.target.value;
                     const baseClass = customTheme.className.replace(/\b[SML]|XL\b/g, '').trim();
-                    handleCustomThemeChange('className', `${size} ${baseClass}`);
+                    let fontSize = '30px';
+                    if (size === 'L') fontSize = '48px';
+                    if (size === 'XL') fontSize = '78px';
+                    
+                    // Update both className and fontSize
+                    const newTheme = {
+                      ...customTheme,
+                      className: `${size} ${baseClass}`,
+                      fontSize,
+                    };
+                    setCustomTheme(newTheme);
+                    if (isCustomMode) {
+                      updateTheme(newTheme);
+                    }
                   }}
                 >
                   <option value="M">Medium (30px)</option>
@@ -128,6 +203,66 @@ export function ThemeSelector() {
                   <option value="dark">Dark</option>
                   <option value="darkBordered">Dark with Border</option>
                 </select>
+              </div>
+
+              <div className="control-section">
+                <label className="section-label">Custom Split Flap Image</label>
+                <div className="image-upload-info">
+                  <p className="upload-hint">
+                    Upload a custom split flap tile image for realistic appearance.
+                    <br />
+                    <strong>Recommended:</strong> 400×300px minimum, rectangular format (similar to attached example)
+                  </p>
+                </div>
+
+                <div className="control-row image-upload-row">
+                  <div className="image-upload-controls">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="image-input"
+                      disabled={imageUploading}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="upload-button"
+                      disabled={imageUploading}
+                    >
+                      {imageUploading ? 'Processing...' : 'Choose Image'}
+                    </button>
+                    
+                    {customTheme.customSplitFlapImage && (
+                      <button
+                        type="button"
+                        onClick={removeCustomImage}
+                        className="remove-image-button"
+                        disabled={imageUploading}
+                      >
+                        Remove Image
+                      </button>
+                    )}
+                  </div>
+
+                  {imageThumbnail && (
+                    <div className="image-preview">
+                      <img 
+                        src={imageThumbnail} 
+                        alt="Split flap preview" 
+                        className="image-thumbnail"
+                      />
+                      <span className="preview-label">Preview</span>
+                    </div>
+                  )}
+                </div>
+
+                {imageError && (
+                  <div className="error-message">
+                    {imageError}
+                  </div>
+                )}
               </div>
             </div>
           )}

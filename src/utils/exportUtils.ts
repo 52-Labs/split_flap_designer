@@ -281,3 +281,116 @@ export function formatFileSize(bytes: number): string {
   
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 } 
+
+/**
+ * Image Upload Utilities for Custom Split Flap Images
+ */
+
+export interface ImageValidationResult {
+  isValid: boolean;
+  error?: string;
+  dataUrl?: string;
+  dimensions?: { width: number; height: number };
+}
+
+/**
+ * Validates and processes uploaded split flap image
+ * Recommended dimensions: 400x300px minimum, 1:0.75 aspect ratio
+ */
+export const validateSplitFlapImage = (file: File): Promise<ImageValidationResult> => {
+  return new Promise((resolve) => {
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      resolve({ isValid: false, error: 'Please select a valid image file (PNG, JPEG, WebP)' });
+      return;
+    }
+
+    // Check file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      resolve({ isValid: false, error: 'Image file must be smaller than 10MB' });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      
+      // Create image to validate dimensions
+      const img = new Image();
+      img.onload = () => {
+        const { width, height } = img;
+        
+        // Check minimum dimensions
+        if (width < 200 || height < 150) {
+          resolve({ 
+            isValid: false, 
+            error: 'Image too small. Minimum dimensions: 200x150px. Recommended: 400x300px or larger for best quality.' 
+          });
+          return;
+        }
+
+        // Check aspect ratio (should be roughly rectangular, like a split flap)
+        const aspectRatio = width / height;
+        if (aspectRatio < 0.5 || aspectRatio > 3.0) {
+          resolve({ 
+            isValid: false, 
+            error: 'Image aspect ratio should be between 1:2 and 3:1 (width:height) for optimal split flap appearance.' 
+          });
+          return;
+        }
+
+        resolve({
+          isValid: true,
+          dataUrl,
+          dimensions: { width, height }
+        });
+      };
+
+      img.onerror = () => {
+        resolve({ isValid: false, error: 'Unable to process image. Please try a different file.' });
+      };
+
+      img.src = dataUrl;
+    };
+
+    reader.onerror = () => {
+      resolve({ isValid: false, error: 'Unable to read image file.' });
+    };
+
+    reader.readAsDataURL(file);
+  });
+};
+
+/**
+ * Creates a preview thumbnail from the uploaded image
+ */
+export const createImageThumbnail = (dataUrl: string, maxSize: number = 100): Promise<string> => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      
+      // Calculate thumbnail dimensions
+      let { width, height } = img;
+      if (width > height) {
+        if (width > maxSize) {
+          height = (height * maxSize) / width;
+          width = maxSize;
+        }
+      } else {
+        if (height > maxSize) {
+          width = (width * maxSize) / height;
+          height = maxSize;
+        }
+      }
+      
+      canvas.width = width;
+      canvas.height = height;
+      
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', 0.8));
+    };
+    img.src = dataUrl;
+  });
+}; 
