@@ -459,6 +459,195 @@ body {
   font-size: 0.875rem;
 }
 
+/* Image Upload Styles */
+.control-section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.image-upload-info {
+  margin-bottom: 1rem;
+}
+
+.upload-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.image-upload-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.image-upload-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.image-input {
+  display: none;
+}
+
+.upload-button {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.upload-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.upload-button:disabled {
+  background: var(--secondary-color);
+  cursor: not-allowed;
+}
+
+.remove-image-button {
+  background: var(--error);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.remove-image-button:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.image-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.image-thumbnail {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+}
+
+.preview-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: var(--error);
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+/* Custom Split Flap Image Application */
+.preview-display[data-custom-image] .SplitFlapDisplay {
+  background-image: var(--custom-split-flap-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.preview-display[data-custom-image] .SplitFlapDisplay .flap {
+  background-image: inherit;
+  background-size: inherit;
+  background-position: inherit;
+}
+
+/* Enhanced Custom Split Flap Image Styles */
+.split-flap-display {
+  position: relative;
+}
+
+.has-custom-image .split-flap-display {
+  /* Additional container styling when custom image is active */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Target various possible split flap element structures */
+.has-custom-image .split-flap-display .flap,
+.has-custom-image .split-flap-display [class*="flap"],
+.has-custom-image .split-flap-display [class*="Flap"],
+.has-custom-image .split-flap-display div[class*="split"],
+.has-custom-image .split-flap-display div[class*="Split"] {
+  background-image: var(--custom-split-flap-image) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 4px;
+}
+
+/* Custom image indicator styles */
+.custom-image-indicator {
+  background: var(--success);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.custom-image-status {
+  color: var(--success);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Preview info enhancements */
+.preview-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.preview-info span {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  padding: 0.25rem 0.5rem;
+  background: var(--surface);
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+}
+
 /* Preview Container Styles - Fixed scrolling issue */
 .preview-section {
   background: var(--surface);

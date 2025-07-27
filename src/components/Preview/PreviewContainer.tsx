@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect } from 'react';
 import { FlapDisplay } from "react-split-flap-effect";
 import { useBuilder } from '../../context/BuilderContext';
 
@@ -6,6 +6,25 @@ import { useBuilder } from '../../context/BuilderContext';
 const SplitFlapPreview = memo(function SplitFlapPreview() {
   const { state } = useBuilder();
   const { config, theme } = state;
+
+  // Apply custom image styles after component mounts
+  useEffect(() => {
+    if (theme.customSplitFlapImage) {
+      // Apply custom styles to split flap elements after they render
+      const timer = setTimeout(() => {
+        const splitFlapElements = document.querySelectorAll('.split-flap-display .flap, .split-flap-display [class*="flap"]');
+        splitFlapElements.forEach((element) => {
+          const htmlElement = element as HTMLElement;
+          htmlElement.style.backgroundImage = `url(${theme.customSplitFlapImage})`;
+          htmlElement.style.backgroundSize = 'cover';
+          htmlElement.style.backgroundPosition = 'center';
+          htmlElement.style.backgroundRepeat = 'no-repeat';
+        });
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [theme.customSplitFlapImage, state.previewKey]);
 
   return (
     <FlapDisplay
@@ -24,6 +43,7 @@ const SplitFlapPreview = memo(function SplitFlapPreview() {
 
 export function PreviewContainer() {
   const { state } = useBuilder();
+  const hasCustomImage = !!state.theme.customSplitFlapImage;
 
   return (
     <div className="preview-container">
@@ -33,17 +53,28 @@ export function PreviewContainer() {
           <span>Theme: {state.theme.name}</span>
           <span>Length: {state.config.length}</span>
           <span>Characters: {state.config.characterSet.length}</span>
+          {hasCustomImage && (
+            <span className="custom-image-indicator">
+              🖼️ Custom Image Applied
+            </span>
+          )}
         </div>
       </div>
 
       <div 
-        className="preview-display"
+        className={`preview-display ${hasCustomImage ? 'has-custom-image' : ''}`}
         style={{
           backgroundColor: state.theme.background,
-          fontFamily: state.theme.fontFamily
+          fontFamily: state.theme.fontFamily,
+          ...(state.theme.customSplitFlapImage && {
+            '--custom-split-flap-image': `url(${state.theme.customSplitFlapImage})`
+          } as React.CSSProperties)
         }}
+        data-custom-image={hasCustomImage ? 'true' : undefined}
       >
-        <SplitFlapPreview />
+        <div className="split-flap-display">
+          <SplitFlapPreview />
+        </div>
       </div>
 
       <div className="preview-details">
@@ -65,6 +96,14 @@ export function PreviewContainer() {
           <span className="label">Animation Speed:</span>
           <span className="value">{state.config.timing}ms</span>
         </div>
+        {hasCustomImage && (
+          <div className="detail-row">
+            <span className="label">Custom Image:</span>
+            <span className="value custom-image-status">
+              ✅ Applied to split flap tiles
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
