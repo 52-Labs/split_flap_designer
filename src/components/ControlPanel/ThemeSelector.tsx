@@ -158,37 +158,30 @@ export function ThemeSelector() {
               </div>
 
               <div className="control-row">
-                <label>Font Size</label>
-                <select
-                  value={customTheme.fontSize}
-                  onChange={(e) => handleCustomThemeChange('fontSize', e.target.value)}
-                >
-                  <option value="12px">Extra Small (12px)</option>
-                  <option value="16px">Small (16px)</option>
-                  <option value="20px">Medium (20px)</option>
-                  <option value="24px">Large (24px)</option>
-                  <option value="32px">Extra Large (32px)</option>
-                  <option value="40px">XX Large (40px)</option>
-                  <option value="48px">XXX Large (48px)</option>
-                  <option value="56px">Huge (56px)</option>
-                  <option value="64px">Massive (64px)</option>
-                  <option value="78px">Giant (78px)</option>
-                </select>
-              </div>
-
-              <div className="control-row">
-                <label>Display Size</label>
+                <label>Size</label>
                 <select
                   value={customTheme.className.includes('XL') ? 'XL' : customTheme.className.includes('L') ? 'L' : 'M'}
                   onChange={(e) => {
                     const size = e.target.value;
                     const baseClass = customTheme.className.replace(/\b[SML]|XL\b/g, '').trim();
-                    handleCustomThemeChange('className', `${size} ${baseClass}`);
+                    let fontSize = '30px';
+                    if (size === 'L') fontSize = '48px';
+                    if (size === 'XL') fontSize = '78px';
+                    
+                    const newTheme = {
+                      ...customTheme,
+                      className: `${size} ${baseClass}`,
+                      fontSize,
+                    };
+                    setCustomTheme(newTheme);
+                    if (isCustomMode) {
+                      updateTheme(newTheme);
+                    }
                   }}
                 >
-                  <option value="M">Medium Container</option>
-                  <option value="L">Large Container</option>
-                  <option value="XL">Extra Large Container</option>
+                  <option value="M">Medium (30px)</option>
+                  <option value="L">Large (48px)</option>
+                  <option value="XL">Extra Large (78px)</option>
                 </select>
               </div>
 

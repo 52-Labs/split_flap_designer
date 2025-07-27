@@ -1,4 +1,5 @@
 import { CharacterSetOption, ThemeConfig, SplitFlapConfig } from '../types';
+import realisticFlapImage from '../assets/split-flap.png';
 
 export const CHARACTER_SETS: CharacterSetOption[] = [
   {
@@ -58,6 +59,15 @@ export const PRESET_THEMES: ThemeConfig[] = [
     fontFamily: 'Share, monospace',
     fontSize: '78px',
     characterSpacing: '0.1em'
+  },
+  {
+    name: 'Realistic',
+    className: 'XL dark',
+    background: '#111111',
+    fontFamily: 'Share, monospace',
+    fontSize: '68px',
+    characterSpacing: '0.05em',
+    customSplitFlapImage: realisticFlapImage
   }
 ];
 

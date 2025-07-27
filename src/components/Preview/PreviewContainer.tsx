@@ -53,7 +53,6 @@ export function PreviewContainer() {
           <span>Theme: {state.theme.name}</span>
           <span>Length: {state.config.length}</span>
           <span>Characters: {state.config.characterSet.length}</span>
-          <span>Font Size: {state.theme.fontSize}</span>
           {hasCustomImage && (
             <span className="custom-image-indicator">
               🖼️ Custom Image Applied
@@ -66,19 +65,14 @@ export function PreviewContainer() {
         className={`preview-display ${hasCustomImage ? 'has-custom-image' : ''}`}
         style={{
           backgroundColor: state.theme.background,
+          fontFamily: state.theme.fontFamily,
           ...(state.theme.customSplitFlapImage && {
             '--custom-split-flap-image': `url(${state.theme.customSplitFlapImage})`
           })
         } as React.CSSProperties}
         data-custom-image={hasCustomImage ? 'true' : undefined}
       >
-        <div 
-          className="split-flap-display"
-          style={{
-            '--custom-font-size': state.theme.fontSize,
-            fontFamily: state.theme.fontFamily
-          } as React.CSSProperties}
-        >
+        <div className="split-flap-display">
           <SplitFlapPreview />
         </div>
       </div>

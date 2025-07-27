@@ -591,10 +591,6 @@ body {
   /* Container styles only - let the component handle its own font styling */
 }
 
-.split-flap-display [data-kind="digit"] {
-  font-size: var(--custom-font-size) !important;
-}
-
 /* Remove aggressive overrides that break the component */
 
 /* Enhanced Custom Split Flap Image Styles */
