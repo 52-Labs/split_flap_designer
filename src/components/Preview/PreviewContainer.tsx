@@ -68,20 +68,18 @@ export function PreviewContainer() {
           backgroundColor: state.theme.background,
           ...(state.theme.customSplitFlapImage && {
             '--custom-split-flap-image': `url(${state.theme.customSplitFlapImage})`
-          } as React.CSSProperties)
+          })
         } as React.CSSProperties}
         data-custom-image={hasCustomImage ? 'true' : undefined}
       >
-        <div className="split-flap-display">
-          <div 
-            className="split-flap-wrapper"
-            style={{
-              fontSize: state.theme.fontSize,
-              fontFamily: state.theme.fontFamily
-            }}
-          >
-            <SplitFlapPreview />
-          </div>
+        <div 
+          className="split-flap-display"
+          style={{
+            '--custom-font-size': state.theme.fontSize,
+            fontFamily: state.theme.fontFamily
+          } as React.CSSProperties}
+        >
+          <SplitFlapPreview />
         </div>
       </div>
 
