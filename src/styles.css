@@ -586,6 +586,22 @@ body {
   background-position: inherit;
 }
 
+/* Font Size Application */
+.preview-display {
+  font-size: inherit !important;
+}
+
+.preview-display .split-flap-display {
+  font-size: inherit !important;
+}
+
+.preview-display .split-flap-display *,
+.preview-display [class*="SplitFlap"] *,
+.preview-display [class*="flap"] {
+  font-size: inherit !important;
+  font-family: inherit !important;
+}
+
 /* Enhanced Custom Split Flap Image Styles */
 .split-flap-display {
   position: relative;
