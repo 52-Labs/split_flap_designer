@@ -586,21 +586,12 @@ body {
   background-position: inherit;
 }
 
-/* Font Size Application */
+/* Font Size Application - Minimal approach to avoid component interference */
 .preview-display {
-  font-size: inherit !important;
+  /* Container styles only - let the component handle its own font styling */
 }
 
-.preview-display .split-flap-display {
-  font-size: inherit !important;
-}
-
-.preview-display .split-flap-display *,
-.preview-display [class*="SplitFlap"] *,
-.preview-display [class*="flap"] {
-  font-size: inherit !important;
-  font-family: inherit !important;
-}
+/* Remove aggressive overrides that break the component */
 
 /* Enhanced Custom Split Flap Image Styles */
 .split-flap-display {
