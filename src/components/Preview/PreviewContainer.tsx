@@ -65,7 +65,6 @@ export function PreviewContainer() {
         className={`preview-display ${hasCustomImage ? 'has-custom-image' : ''}`}
         style={{
           backgroundColor: state.theme.background,
-          fontFamily: state.theme.fontFamily,
           ...(state.theme.customSplitFlapImage && {
             '--custom-split-flap-image': `url(${state.theme.customSplitFlapImage})`
           })

@@ -168,6 +168,7 @@ export function ThemeSelector() {
                     if (size === 'L') fontSize = '48px';
                     if (size === 'XL') fontSize = '78px';
                     
+                    // Update both className and fontSize
                     const newTheme = {
                       ...customTheme,
                       className: `${size} ${baseClass}`,
