@@ -198,28 +198,315 @@ async function addMetadataToBlob(
 export async function batchExport(
   element: HTMLElement,
   configs: ExportConfig[],
-  displayConfig: SplitFlapConfig,
+  splitFlapConfig: SplitFlapConfig,
   theme: ThemeConfig,
   onProgress?: (current: number, total: number) => void
 ): Promise<ExportResult[]> {
   const results: ExportResult[] = [];
   
   for (let i = 0; i < configs.length; i++) {
-    onProgress?.(i, configs.length);
+    const config = configs[i];
+    const result = await captureDisplayAsImage(element, config, splitFlapConfig, theme);
+    results.push(result);
     
-    try {
-      const result = await captureDisplayAsImage(element, configs[i], displayConfig, theme);
-      results.push(result);
-      
-      // Small delay between exports to prevent browser overload
-      await new Promise(resolve => setTimeout(resolve, 100));
-    } catch (error) {
-      console.error(`Failed to export configuration ${i + 1}:`, error);
+    if (onProgress) {
+      onProgress(i + 1, configs.length);
     }
   }
   
-  onProgress?.(configs.length, configs.length);
   return results;
+}
+
+// Generate embed code with all settings
+export function generateEmbedCode(
+  config: SplitFlapConfig, 
+  theme: ThemeConfig,
+  options?: {
+    width?: string;
+    height?: string;
+    containerId?: string;
+    embedType?: 'cdn' | 'hosted' | 'iframe';
+    hostUrl?: string;
+  }
+): string {
+  const defaultOptions = {
+    width: 'auto',
+    height: 'auto',
+    containerId: `split-flap-${Date.now()}`,
+    embedType: 'cdn' as const,
+    hostUrl: 'https://your-domain.com'
+  };
+  
+  const mergedOptions = { ...defaultOptions, ...options };
+  
+  // Create a settings object that includes all configuration
+  const settings = {
+    config: {
+      text: config.text,
+      characterSet: config.characterSet,
+      length: config.length,
+      padChar: config.padChar,
+      padMode: config.padMode,
+      timing: config.timing,
+      hinge: config.hinge
+    },
+    theme: {
+      name: theme.name,
+      className: theme.className,
+      background: theme.background,
+      fontFamily: theme.fontFamily,
+      fontSize: theme.fontSize,
+      characterSpacing: theme.characterSpacing,
+      customSplitFlapImage: theme.customSplitFlapImage
+    },
+    container: {
+      id: mergedOptions.containerId,
+      width: mergedOptions.width,
+      height: mergedOptions.height
+    }
+  };
+
+  if (mergedOptions.embedType === 'iframe') {
+    // Generate iframe embed code
+    const params = new URLSearchParams({
+      settings: JSON.stringify(settings),
+      width: mergedOptions.width,
+      height: mergedOptions.height
+    });
+    
+    return `<!-- Split Flap Display Embed (iframe) -->
+<iframe 
+  src="${mergedOptions.hostUrl}/embed?${params.toString()}"
+  width="${mergedOptions.width === 'auto' ? '100%' : mergedOptions.width}"
+  height="${mergedOptions.height === 'auto' ? '200' : mergedOptions.height}"
+  frameborder="0"
+  style="border: none; overflow: hidden;"
+  title="Split Flap Display">
+</iframe>
+<!-- End Split Flap Display Embed -->`;
+  }
+
+  if (mergedOptions.embedType === 'hosted') {
+    // Generate hosted version embed code
+    return `<!-- Split Flap Display Embed (hosted) -->
+<div id="${mergedOptions.containerId}" style="width: ${mergedOptions.width}; height: ${mergedOptions.height};"></div>
+<script src="${mergedOptions.hostUrl}/embed.js"></script>
+<script>
+  SplitFlapEmbed.init({
+    containerId: '${mergedOptions.containerId}',
+    settings: ${JSON.stringify(settings, null, 2)}
+  });
+</script>
+<!-- End Split Flap Display Embed -->`;
+  }
+
+  // Default CDN version
+  const embedCode = `<!-- Split Flap Display Embed -->
+<div id="${mergedOptions.containerId}" style="width: ${mergedOptions.width}; height: ${mergedOptions.height};"></div>
+<script>
+(function() {
+  // Split Flap Display Configuration
+  const settings = ${JSON.stringify(settings, null, 2)};
+  
+  // Load required dependencies
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
+  
+  const loadStyle = (href) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  };
+  
+  // Initialize the display
+  const initDisplay = async () => {
+    try {
+      // Load React and dependencies (in production, you'd host these)
+      await loadScript('https://unpkg.com/react@18/umd/react.production.min.js');
+      await loadScript('https://unpkg.com/react-dom@18/umd/react-dom.production.min.js');
+      await loadScript('https://unpkg.com/react-split-flap-effect@latest/dist/index.js');
+      
+      // Create React element
+      const container = document.getElementById(settings.container.id);
+      if (!container) return;
+      
+      // Apply theme styles
+      container.style.cssText = \`
+        background: \${settings.theme.background};
+        font-family: \${settings.theme.fontFamily};
+        font-size: \${settings.theme.fontSize};
+        padding: 20px;
+        display: inline-block;
+      \`;
+      
+      // Add theme class if provided
+      if (settings.theme.className) {
+        container.className = settings.theme.className;
+      }
+      
+      // Create the FlapDisplay component
+      const e = React.createElement;
+      const FlapDisplay = window.FlapDisplay || window.ReactSplitFlapEffect?.FlapDisplay;
+      
+      if (!FlapDisplay) {
+        console.error('Split Flap Display library not loaded');
+        return;
+      }
+      
+      const displayElement = e(FlapDisplay, {
+        chars: settings.config.characterSet,
+        length: settings.config.length,
+        value: settings.config.text,
+        padMode: settings.config.padMode,
+        padChar: settings.config.padChar,
+        timing: settings.config.timing,
+        hinge: settings.config.hinge
+      });
+      
+      // Render the component
+      ReactDOM.render(displayElement, container);
+      
+    } catch (error) {
+      console.error('Failed to initialize Split Flap Display:', error);
+    }
+  };
+  
+  // Initialize when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDisplay);
+  } else {
+    initDisplay();
+  }
+})();
+</script>
+<!-- End Split Flap Display Embed -->`;
+
+  return embedCode;
+}
+
+// Generate a standalone HTML page with the display
+export function generateStandaloneHTML(
+  config: SplitFlapConfig, 
+  theme: ThemeConfig
+): string {
+  const embedCode = generateEmbedCode(config, theme, {
+    width: '100%',
+    height: 'auto',
+    embedType: 'cdn'
+  });
+  
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split Flap Display - ${config.text}</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: ${theme.background};
+      font-family: ${theme.fontFamily};
+    }
+    
+    #split-flap-container {
+      text-align: center;
+    }
+    
+    /* Theme styles */
+    ${theme.className ? `.${theme.className} { /* Add theme-specific styles here */ }` : ''}
+  </style>
+</head>
+<body>
+  <div id="split-flap-container">
+    ${embedCode}
+  </div>
+</body>
+</html>`;
+}
+
+// Generate embed.js file content for self-hosted solution
+export function generateEmbedScript(): string {
+  return `// Split Flap Display Embed Script
+window.SplitFlapEmbed = (function() {
+  'use strict';
+  
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
+  
+  const init = async (options) => {
+    const { containerId, settings } = options;
+    
+    try {
+      // Load dependencies
+      await loadScript('https://unpkg.com/react@18/umd/react.production.min.js');
+      await loadScript('https://unpkg.com/react-dom@18/umd/react-dom.production.min.js');
+      await loadScript('https://unpkg.com/react-split-flap-effect@latest/dist/index.js');
+      
+      const container = document.getElementById(containerId);
+      if (!container) {
+        console.error('Container not found:', containerId);
+        return;
+      }
+      
+      // Apply styles
+      container.style.cssText = \`
+        background: \${settings.theme.background};
+        font-family: \${settings.theme.fontFamily};
+        font-size: \${settings.theme.fontSize};
+        padding: 20px;
+        display: inline-block;
+        width: \${settings.container.width};
+        height: \${settings.container.height};
+      \`;
+      
+      // Create and render component
+      const e = React.createElement;
+      const FlapDisplay = window.FlapDisplay || window.ReactSplitFlapEffect?.FlapDisplay;
+      
+      if (!FlapDisplay) {
+        console.error('FlapDisplay component not found');
+        return;
+      }
+      
+      const displayElement = e(FlapDisplay, {
+        chars: settings.config.characterSet,
+        length: settings.config.length,
+        value: settings.config.text,
+        padMode: settings.config.padMode,
+        padChar: settings.config.padChar,
+        timing: settings.config.timing,
+        hinge: settings.config.hinge
+      });
+      
+      ReactDOM.render(displayElement, container);
+      
+    } catch (error) {
+      console.error('Failed to initialize Split Flap Display:', error);
+    }
+  };
+  
+  return { init };
+})();`;
 }
 
 /**

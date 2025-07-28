@@ -12,7 +12,9 @@ import {
   batchExport, 
   validateExportConfig, 
   formatFileSize,
-  getOptimalDimensions 
+  getOptimalDimensions,
+  generateEmbedCode,
+  generateStandaloneHTML 
 } from '../../utils/exportUtils';
 
 export function ExportPanel() {
@@ -27,6 +29,14 @@ export function ExportPanel() {
   const [exportConfig, setExportConfig] = useState<ExportConfig>(DEFAULT_EXPORT_CONFIG);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [selectedPreset, setSelectedPreset] = useState<string>('');
+  const [embedOptions, setEmbedOptions] = useState({
+    width: 'auto',
+    height: 'auto',
+    showCode: false,
+    embedType: 'cdn' as 'cdn' | 'hosted' | 'iframe',
+    hostUrl: 'https://your-domain.com'
+  });
+  const [copiedEmbed, setCopiedEmbed] = useState(false);
   const previewRef = useRef<HTMLElement | null>(null);
 
   // Update export configuration
@@ -346,6 +356,133 @@ export function ExportPanel() {
           </div>
         </div>
       )}
+
+      {/* Embed Code Section */}
+      <div className="export-section">
+        <div className="embed-header">
+          <h3>Embed Code</h3>
+          <button
+            className="toggle-embed-button"
+            onClick={() => setEmbedOptions(prev => ({ ...prev, showCode: !prev.showCode }))}
+          >
+            {embedOptions.showCode ? 'Hide' : 'Show'} Embed Code
+          </button>
+        </div>
+
+        {embedOptions.showCode && (
+          <div className="embed-container">
+            <div className="embed-info">
+              <p>Copy this code to embed the split flap display on your website. All current settings are included.</p>
+            </div>
+
+            <div className="embed-controls">
+              <div className="control-group">
+                <label>Embed Type</label>
+                <select
+                  value={embedOptions.embedType}
+                  onChange={(e) => setEmbedOptions(prev => ({ 
+                    ...prev, 
+                    embedType: e.target.value as 'cdn' | 'hosted' | 'iframe' 
+                  }))}
+                >
+                  <option value="cdn">CDN (Easy)</option>
+                  <option value="hosted">Self-Hosted</option>
+                  <option value="iframe">IFrame</option>
+                </select>
+                <small>
+                  {embedOptions.embedType === 'cdn' && 'Uses public CDN, no hosting required'}
+                  {embedOptions.embedType === 'hosted' && 'Host the script on your server'}
+                  {embedOptions.embedType === 'iframe' && 'Embed as an iframe from your server'}
+                </small>
+              </div>
+              
+              {(embedOptions.embedType === 'hosted' || embedOptions.embedType === 'iframe') && (
+                <div className="control-group">
+                  <label>Host URL</label>
+                  <input
+                    type="text"
+                    value={embedOptions.hostUrl}
+                    onChange={(e) => setEmbedOptions(prev => ({ ...prev, hostUrl: e.target.value }))}
+                    placeholder="https://your-domain.com"
+                  />
+                  <small>Your website URL where the embed will be hosted</small>
+                </div>
+              )}
+              
+              <div className="control-group">
+                <label>Width</label>
+                <input
+                  type="text"
+                  value={embedOptions.width}
+                  onChange={(e) => setEmbedOptions(prev => ({ ...prev, width: e.target.value }))}
+                  placeholder="auto, 100%, 500px"
+                />
+              </div>
+              <div className="control-group">
+                <label>Height</label>
+                <input
+                  type="text"
+                  value={embedOptions.height}
+                  onChange={(e) => setEmbedOptions(prev => ({ ...prev, height: e.target.value }))}
+                  placeholder="auto, 100%, 200px"
+                />
+              </div>
+            </div>
+
+            <div className="embed-code-wrapper">
+              <pre className="embed-code">
+                <code>{generateEmbedCode(state.config, state.theme, {
+                  width: embedOptions.width,
+                  height: embedOptions.height,
+                  embedType: embedOptions.embedType,
+                  hostUrl: embedOptions.hostUrl
+                })}</code>
+              </pre>
+              <div className="embed-actions">
+                <button
+                  className="copy-button"
+                  onClick={() => {
+                    const embedCode = generateEmbedCode(state.config, state.theme, {
+                      width: embedOptions.width,
+                      height: embedOptions.height,
+                      embedType: embedOptions.embedType,
+                      hostUrl: embedOptions.hostUrl
+                    });
+                    navigator.clipboard.writeText(embedCode).then(() => {
+                      setCopiedEmbed(true);
+                      setTimeout(() => setCopiedEmbed(false), 2000);
+                    });
+                  }}
+                >
+                  {copiedEmbed ? 'Copied!' : 'Copy Code'}
+                </button>
+                <button
+                  className="download-html-button"
+                  onClick={() => {
+                    const html = generateStandaloneHTML(state.config, state.theme);
+                    const blob = new Blob([html], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `split-flap-display-${Date.now()}.html`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  Download HTML
+                </button>
+              </div>
+            </div>
+
+            <div className="embed-preview-note">
+              <h4>Preview</h4>
+              <p>Save the HTML file and open it in a browser to see your embedded display in action.</p>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 } 
