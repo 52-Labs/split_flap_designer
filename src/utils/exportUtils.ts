@@ -420,10 +420,24 @@ export function generateEmbedCode(
       const e = React.createElement;
       let FlapDisplay = null;
       
-      // Method 1: Check if it's available as a global
-      if (window.FlapDisplay) {
+      // Debug: List all available components
+      console.log('Checking for FlapDisplay component...');
+      console.log('window.FlapDisplay:', !!window.FlapDisplay);
+      console.log('window.ReactSplitFlapEffect:', !!window.ReactSplitFlapEffect);
+      
+      // Debug: Show all flap-related properties
+      const flapKeys = Object.keys(window).filter(k => k.toLowerCase().includes('flap') || k.toLowerCase().includes('react'));
+      console.log('Flap/React related keys:', flapKeys);
+      
+      // Debug: Try to access each one and see their types
+      flapKeys.forEach(key => {
+        console.log(\`window.\${key}:\`, typeof window[key], window[key]);
+      });
+      
+      // Method 1: Direct global access (most likely)
+      if (typeof window.FlapDisplay === 'function') {
         FlapDisplay = window.FlapDisplay;
-        console.log('Found FlapDisplay as global');
+        console.log('Found FlapDisplay as direct global function');
       }
       // Method 2: Check if it's in ReactSplitFlapEffect namespace
       else if (window.ReactSplitFlapEffect?.FlapDisplay) {
@@ -439,6 +453,16 @@ export function generateEmbedCode(
       else if (typeof window.ReactSplitFlapEffect === 'function') {
         FlapDisplay = window.ReactSplitFlapEffect;
         console.log('Found FlapDisplay as direct function');
+      }
+      // Method 5: Try all available flap-related components
+      else if (window.Flap) {
+        FlapDisplay = window.Flap;
+        console.log('Found FlapDisplay as window.Flap');
+      }
+      // Method 6: Try the FlapStack component as fallback
+      else if (window.FlapStack) {
+        FlapDisplay = window.FlapStack;
+        console.log('Found FlapDisplay as window.FlapStack');
       }
       
       if (!FlapDisplay) {
