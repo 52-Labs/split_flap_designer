@@ -37,6 +37,8 @@ export function ExportPanel() {
     hostUrl: 'https://your-domain.com'
   });
   const [copiedEmbed, setCopiedEmbed] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState<'idle' | 'downloading' | 'success' | 'error'>('idle');
+  const [downloadMessage, setDownloadMessage] = useState<string>('');
   const previewRef = useRef<HTMLElement | null>(null);
 
   // Update export configuration
@@ -457,21 +459,85 @@ export function ExportPanel() {
                   {copiedEmbed ? 'Copied!' : 'Copy Code'}
                 </button>
                 <button
-                  className="download-html-button"
-                  onClick={() => {
-                    const html = generateStandaloneHTML(state.config, state.theme);
-                    const blob = new Blob([html], { type: 'text/html' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `split-flap-display-${Date.now()}.html`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+                  className={`download-html-button ${downloadStatus !== 'idle' ? `download-${downloadStatus}` : ''}`}
+                  onClick={async () => {
+                    try {
+                      setDownloadStatus('downloading');
+                      setDownloadMessage('Preparing download...');
+                      
+                      // Check if we can create blobs and URLs
+                      if (!window.Blob || !window.URL || !window.URL.createObjectURL) {
+                        throw new Error('Browser does not support file downloads');
+                      }
+                      
+                      const html = generateStandaloneHTML(state.config, state.theme);
+                      const blob = new Blob([html], { type: 'text/html' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `split-flap-display-${Date.now()}.html`;
+                      
+                      // Add the link to the DOM temporarily
+                      document.body.appendChild(a);
+                      
+                      // Trigger the download
+                      a.click();
+                      
+                      // Clean up
+                      document.body.removeChild(a);
+                      URL.revokeObjectURL(url);
+                      
+                      // Show success feedback
+                      setDownloadStatus('success');
+                      setDownloadMessage('HTML file downloaded successfully! Check your Downloads folder.');
+                      setTimeout(() => {
+                        setDownloadStatus('idle');
+                        setDownloadMessage('');
+                      }, 5000);
+                      
+                    } catch (error) {
+                      console.error('Download failed:', error);
+                      setDownloadStatus('error');
+                      
+                      // Provide specific error messages
+                      let errorMessage = 'Download failed. ';
+                      if (error instanceof Error) {
+                        if (error.message.includes('Browser does not support')) {
+                          errorMessage += 'Your browser does not support automatic downloads. ';
+                        } else {
+                          errorMessage += error.message + ' ';
+                        }
+                      }
+                      errorMessage += 'Trying alternative method...';
+                      
+                      setDownloadMessage(errorMessage);
+                      setTimeout(() => {
+                        setDownloadStatus('idle');
+                        setDownloadMessage('');
+                      }, 8000);
+                      
+                      // Fallback: try to open in new window/tab for manual save
+                      try {
+                        const html = generateStandaloneHTML(state.config, state.theme);
+                        const newWindow = window.open('', '_blank');
+                        if (newWindow) {
+                          newWindow.document.write(html);
+                          newWindow.document.close();
+                          setDownloadMessage('Download failed, but HTML opened in new tab. Save manually (Ctrl+S or Cmd+S).');
+                        } else {
+                          setDownloadMessage('Download and popup blocked. Please allow popups and try again, or copy the embed code manually.');
+                        }
+                      } catch (fallbackError) {
+                        setDownloadMessage('Download failed completely. Please copy the embed code above and create the HTML file manually.');
+                      }
+                    }
                   }}
+                  disabled={downloadStatus === 'downloading'}
                 >
-                  Download HTML
+                  {downloadStatus === 'downloading' && 'Downloading...'}
+                  {downloadStatus === 'success' && 'Downloaded!'}
+                  {downloadStatus === 'error' && 'Failed - Try Again'}
+                  {downloadStatus === 'idle' && 'Download HTML'}
                 </button>
               </div>
             </div>
@@ -480,6 +546,22 @@ export function ExportPanel() {
               <h4>Preview</h4>
               <p>Save the HTML file and open it in a browser to see your embedded display in action.</p>
             </div>
+
+            {/* Download status notification */}
+            {downloadMessage && (
+              <div className={`download-notification ${downloadStatus}`}>
+                <span>{downloadMessage}</span>
+                <button 
+                  className="notification-close"
+                  onClick={() => {
+                    setDownloadMessage('');
+                    setDownloadStatus('idle');
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

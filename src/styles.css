@@ -1624,12 +1624,96 @@ body {
   color: white;
 }
 
-.download-html-button:hover {
+.download-html-button:hover:not(:disabled) {
   background-color: #059669;
 }
 
-.download-html-button:active {
+.download-html-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.download-html-button:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+/* Download button states */
+.download-html-button.download-downloading {
+  background-color: #f59e0b;
+}
+
+.download-html-button.download-success {
+  background-color: #059669;
+  animation: success-pulse 0.3s ease-in-out;
+}
+
+.download-html-button.download-error {
+  background-color: #dc2626;
+}
+
+@keyframes success-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Download notification styles */
+.download-notification {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 6px;
+  border: 1px solid;
+  font-size: 0.875rem;
+  animation: slide-in 0.3s ease-out;
+}
+
+.download-notification.success {
+  background-color: #d1fae5;
+  border-color: #10b981;
+  color: #047857;
+}
+
+.download-notification.error {
+  background-color: #fee2e2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.download-notification.downloading {
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+  color: #d97706;
+}
+
+.notification-close {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.7;
+  padding: 0;
+  margin-left: 1rem;
+  line-height: 1;
+}
+
+.notification-close:hover {
+  opacity: 1;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .embed-preview-note {
