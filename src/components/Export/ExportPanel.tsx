@@ -33,7 +33,7 @@ export function ExportPanel() {
     width: 'auto',
     height: 'auto',
     showCode: false,
-    embedType: 'cdn' as 'cdn' | 'hosted' | 'iframe',
+    embedType: 'iframe' as 'cdn' | 'hosted' | 'iframe',
     hostUrl: 'https://your-domain.com'
   });
   const [copiedEmbed, setCopiedEmbed] = useState(false);
@@ -387,14 +387,14 @@ export function ExportPanel() {
                     embedType: e.target.value as 'cdn' | 'hosted' | 'iframe' 
                   }))}
                 >
-                  <option value="cdn">CDN (Easy)</option>
+                  <option value="iframe">IFrame (Recommended)</option>
+                  <option value="cdn">Simple Embed</option>
                   <option value="hosted">Self-Hosted</option>
-                  <option value="iframe">IFrame</option>
                 </select>
                 <small>
-                  {embedOptions.embedType === 'cdn' && 'Uses public CDN, no hosting required'}
-                  {embedOptions.embedType === 'hosted' && 'Host the script on your server'}
-                  {embedOptions.embedType === 'iframe' && 'Embed as an iframe from your server'}
+                  {embedOptions.embedType === 'iframe' && 'Self-contained display in an iframe'}
+                  {embedOptions.embedType === 'cdn' && 'Lightweight embed with inline styles'}
+                  {embedOptions.embedType === 'hosted' && 'Host the display on your server'}
                 </small>
               </div>
               

@@ -233,306 +233,131 @@ export function generateEmbedCode(
     width: 'auto',
     height: 'auto',
     containerId: `split-flap-${Date.now()}`,
-    embedType: 'cdn' as const,
+    embedType: 'iframe' as const,
     hostUrl: 'https://your-domain.com'
   };
   
   const mergedOptions = { ...defaultOptions, ...options };
   
-  // Create a settings object that includes all configuration
-  const settings = {
-    config: {
-      text: config.text,
-      characterSet: config.characterSet,
-      length: config.length,
-      padChar: config.padChar,
-      padMode: config.padMode,
-      timing: config.timing,
-      hinge: config.hinge
-    },
-    theme: {
-      name: theme.name,
-      className: theme.className,
-      background: theme.background,
-      fontFamily: theme.fontFamily,
-      fontSize: theme.fontSize,
-      characterSpacing: theme.characterSpacing,
-      customSplitFlapImage: theme.customSplitFlapImage
-    },
-    container: {
-      id: mergedOptions.containerId,
-      width: mergedOptions.width,
-      height: mergedOptions.height
-    }
-  };
-
+  // For iframe embed (recommended)
   if (mergedOptions.embedType === 'iframe') {
-    // Generate iframe embed code
-    const params = new URLSearchParams({
-      settings: JSON.stringify(settings),
-      width: mergedOptions.width,
-      height: mergedOptions.height
-    });
+    const htmlContent = generateStandaloneHTML(config, theme);
+    const encodedHtml = encodeURIComponent(htmlContent);
     
-    return `<!-- Split Flap Display Embed (iframe) -->
+    return `<!-- Split Flap Display Embed -->
 <iframe 
-  src="${mergedOptions.hostUrl}/embed?${params.toString()}"
+  src="data:text/html;charset=utf-8,${encodedHtml}"
   width="${mergedOptions.width === 'auto' ? '100%' : mergedOptions.width}"
-  height="${mergedOptions.height === 'auto' ? '200' : mergedOptions.height}"
+  height="${mergedOptions.height === 'auto' ? '300' : mergedOptions.height}"
   frameborder="0"
-  style="border: none; overflow: hidden;"
+  style="border: none; overflow: hidden; border-radius: 8px;"
+  title="Split Flap Display - ${config.text}">
+</iframe>
+<!-- End Split Flap Display Embed -->`;
+  }
+  
+  // For hosted version
+  if (mergedOptions.embedType === 'hosted') {
+    return `<!-- Split Flap Display Embed (hosted) -->
+<iframe 
+  src="${mergedOptions.hostUrl}/split-flap-display.html?text=${encodeURIComponent(config.text)}&theme=${encodeURIComponent(theme.name)}"
+  width="${mergedOptions.width === 'auto' ? '100%' : mergedOptions.width}"
+  height="${mergedOptions.height === 'auto' ? '300' : mergedOptions.height}"
+  frameborder="0"
+  style="border: none; overflow: hidden; border-radius: 8px;"
   title="Split Flap Display">
 </iframe>
 <!-- End Split Flap Display Embed -->`;
   }
-
-  if (mergedOptions.embedType === 'hosted') {
-    // Generate hosted version embed code
-    return `<!-- Split Flap Display Embed (hosted) -->
-<div id="${mergedOptions.containerId}" style="width: ${mergedOptions.width}; height: ${mergedOptions.height};"></div>
-<script src="${mergedOptions.hostUrl}/embed.js"></script>
-<script>
-  SplitFlapEmbed.init({
-    containerId: '${mergedOptions.containerId}',
-    settings: ${JSON.stringify(settings, null, 2)}
-  });
-</script>
-<!-- End Split Flap Display Embed -->`;
-  }
-
-  // Default CDN version
-  const embedCode = `<!-- Split Flap Display Embed -->
-<div id="${mergedOptions.containerId}" style="width: ${mergedOptions.width}; height: ${mergedOptions.height};"></div>
-<script>
-(function() {
-  // Split Flap Display Configuration
-  const settings = ${JSON.stringify(settings, null, 2)};
   
-  // Load required dependencies
-  const loadScript = (src) => {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.appendChild(script);
+  // Simplified CDN version without React
+  const chars = config.text.padEnd(config.length, config.padChar).split('');
+  
+  return `<!-- Split Flap Display Embed -->
+<div id="${mergedOptions.containerId}" style="width: ${mergedOptions.width}; height: ${mergedOptions.height};">
+  <link href="https://fonts.googleapis.com/css2?family=Share:wght@700&display=swap" rel="stylesheet">
+  <style>
+    #${mergedOptions.containerId} {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: ${theme.background};
+      font-family: ${theme.fontFamily};
+      border-radius: 8px;
+    }
+    
+    #${mergedOptions.containerId} .split-flap-char {
+      position: relative;
+      width: 1em;
+      height: 1.5em;
+      margin: 0 0.1em;
+      font-size: ${theme.fontSize};
+      perspective: 500px;
+    }
+    
+    #${mergedOptions.containerId} .flap {
+      position: absolute;
+      width: 100%;
+      height: 50%;
+      background: ${theme.background === '#000000' ? '#1a1a1a' : '#333'};
+      color: ${theme.background === '#000000' ? '#e0e0e0' : '#fff'};
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      overflow: hidden;
+      border: 1px solid ${theme.background === '#000000' ? '#444' : '#555'};
+    }
+    
+    #${mergedOptions.containerId} .flap.top {
+      top: 0;
+      border-bottom: none;
+      border-radius: 4px 4px 0 0;
+    }
+    
+    #${mergedOptions.containerId} .flap.bottom {
+      bottom: 0;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+    }
+    
+    #${mergedOptions.containerId} .flap-char.animate .flap.top {
+      animation: flipTop ${config.timing}ms ease-in-out;
+    }
+    
+    @keyframes flipTop {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(-90deg); }
+    }
+  </style>
+  
+  <div style="display: flex; gap: 0.1em;">
+    ${chars.map((char, i) => `
+    <div class="split-flap-char" id="${mergedOptions.containerId}-char-${i}">
+      <div class="flap top">${char === ' ' ? '&nbsp;' : char}</div>
+      <div class="flap bottom">${char === ' ' ? '&nbsp;' : char}</div>
+    </div>`).join('')}
+  </div>
+</div>
+<script>
+  // Optional: Add animation on load
+  (function() {
+    const container = document.getElementById('${mergedOptions.containerId}');
+    const chars = container.querySelectorAll('.split-flap-char');
+    
+    // Animate each character on load
+    chars.forEach((char, i) => {
+      setTimeout(() => {
+        char.classList.add('animate');
+        setTimeout(() => {
+          char.classList.remove('animate');
+        }, ${config.timing});
+      }, i * 100);
     });
-  };
-  
-  const loadScriptWithFallback = async (primarySrc, fallbackSrc) => {
-    try {
-      await loadScript(primarySrc);
-      console.log('Loaded from primary source:', primarySrc);
-    } catch (error) {
-      console.warn('Primary source failed, trying fallback:', fallbackSrc);
-      await loadScript(fallbackSrc);
-      console.log('Loaded from fallback source:', fallbackSrc);
-    }
-  };
-  
-  const loadStyle = (href) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    document.head.appendChild(link);
-  };
-  
-  // Initialize the display
-  const initDisplay = async () => {
-    try {
-      console.log('Loading Split Flap Display dependencies...');
-      
-      // Load React and dependencies with fallbacks
-      await loadScriptWithFallback(
-        'https://unpkg.com/react@18/umd/react.production.min.js',
-        'https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js'
-      );
-      console.log('React loaded');
-      
-      await loadScriptWithFallback(
-        'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js',
-        'https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js'
-      );
-      console.log('ReactDOM loaded');
-      
-      // Try multiple approaches for the split flap library
-      let libraryLoaded = false;
-      const libraries = [
-        'https://unpkg.com/react-split-flap-effect@latest/dist/index.js',
-        'https://cdn.jsdelivr.net/npm/react-split-flap-effect@latest/dist/index.js',
-        'https://unpkg.com/react-split-flap-effect@1.0.0/dist/index.js'
-      ];
-      
-      for (const lib of libraries) {
-        try {
-          await loadScript(lib);
-          console.log('react-split-flap-effect loaded from:', lib);
-          libraryLoaded = true;
-          break;
-        } catch (error) {
-          console.warn('Failed to load from:', lib, error);
-        }
-      }
-      
-      if (!libraryLoaded) {
-        throw new Error('Could not load split flap library from any CDN');
-      }
-      
-      // Load the CSS theme for the split flap display
-      try {
-        loadStyle('https://unpkg.com/react-split-flap-effect@latest/extras/themes.css');
-        console.log('CSS theme loaded');
-      } catch (error) {
-        console.warn('Failed to load CSS theme:', error);
-      }
-      
-      // Debug: Check what's available
-      console.log('Window.React:', !!window.React);
-      console.log('Window.ReactDOM:', !!window.ReactDOM);
-      console.log('Window keys:', Object.keys(window).filter(k => k.includes('React') || k.includes('Flap')));
-      
-      // Create React element
-      const container = document.getElementById(settings.container.id);
-      if (!container) {
-        console.error('Container not found:', settings.container.id);
-        return;
-      }
-      
-      console.log('Container found:', container);
-      
-      // Apply theme styles
-      container.style.cssText = \`
-        background: \${settings.theme.background};
-        font-family: \${settings.theme.fontFamily};
-        font-size: \${settings.theme.fontSize};
-        padding: 20px;
-        display: inline-block;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      \`;
-      
-      // Add theme class if provided
-      if (settings.theme.className) {
-        container.className = settings.theme.className;
-      }
-      
-      // Try multiple ways to access the FlapDisplay component
-      const e = React.createElement;
-      let FlapDisplay = null;
-      
-      // Debug: List all available components
-      console.log('Checking for FlapDisplay component...');
-      console.log('window.FlapDisplay:', !!window.FlapDisplay);
-      console.log('window.ReactSplitFlapEffect:', !!window.ReactSplitFlapEffect);
-      
-      // Debug: Show all flap-related properties
-      const flapKeys = Object.keys(window).filter(k => k.toLowerCase().includes('flap') || k.toLowerCase().includes('react'));
-      console.log('Flap/React related keys:', flapKeys);
-      
-      // Debug: Try to access each one and see their types
-      flapKeys.forEach(key => {
-        console.log(\`window.\${key}:\`, typeof window[key], window[key]);
-      });
-      
-      // Method 1: Direct global access (most likely)
-      if (typeof window.FlapDisplay === 'function') {
-        FlapDisplay = window.FlapDisplay;
-        console.log('Found FlapDisplay as direct global function');
-      }
-      // Method 2: Check if it's in ReactSplitFlapEffect namespace
-      else if (window.ReactSplitFlapEffect?.FlapDisplay) {
-        FlapDisplay = window.ReactSplitFlapEffect.FlapDisplay;
-        console.log('Found FlapDisplay in ReactSplitFlapEffect namespace');
-      }
-      // Method 3: Check if it's the default export
-      else if (window.ReactSplitFlapEffect?.default) {
-        FlapDisplay = window.ReactSplitFlapEffect.default;
-        console.log('Found FlapDisplay as default export');
-      }
-      // Method 4: Check if the whole module is the component
-      else if (typeof window.ReactSplitFlapEffect === 'function') {
-        FlapDisplay = window.ReactSplitFlapEffect;
-        console.log('Found FlapDisplay as direct function');
-      }
-      // Method 5: Try all available flap-related components
-      else if (window.Flap) {
-        FlapDisplay = window.Flap;
-        console.log('Found FlapDisplay as window.Flap');
-      }
-      // Method 6: Try the FlapStack component as fallback
-      else if (window.FlapStack) {
-        FlapDisplay = window.FlapStack;
-        console.log('Found FlapDisplay as window.FlapStack');
-      }
-      
-      if (!FlapDisplay) {
-        console.error('Split Flap Display library not found. Available window properties:', Object.keys(window));
-        // Fallback: create a simple text display
-        container.innerHTML = \`
-          <div style="color: \${settings.theme.background === '#000000' ? '#ffffff' : '#000000'}; text-align: center; padding: 20px; font-family: \${settings.theme.fontFamily}; font-size: \${settings.theme.fontSize};">
-            <div style="margin-bottom: 10px;">Split Flap Display</div>
-            <div style="font-weight: bold; letter-spacing: 0.2em;">\${settings.config.text}</div>
-            <div style="margin-top: 10px; font-size: 0.7em; opacity: 0.7;">Library loading failed - showing fallback</div>
-          </div>
-        \`;
-        return;
-      }
-      
-      console.log('Creating FlapDisplay element with settings:', settings.config);
-      
-      const displayElement = e(FlapDisplay, {
-        chars: settings.config.characterSet,
-        length: settings.config.length,
-        value: settings.config.text,
-        padMode: settings.config.padMode,
-        padChar: settings.config.padChar,
-        timing: settings.config.timing,
-        hinge: settings.config.hinge,
-        className: settings.theme.className
-      });
-      
-      console.log('Rendering FlapDisplay...');
-      
-      // Render the component
-      ReactDOM.render(displayElement, container);
-      
-      console.log('Split Flap Display rendered successfully!');
-      
-      // Signal successful load to parent window
-      if (window.parent !== window) {
-        window.parent.postMessage('split-flap-loaded', '*');
-      } else {
-        window.postMessage('split-flap-loaded', '*');
-      }
-      
-    } catch (error) {
-      console.error('Failed to initialize Split Flap Display:', error);
-      
-      // Create fallback display
-      const container = document.getElementById(settings.container.id);
-      if (container) {
-        container.innerHTML = \`
-          <div style="color: \${settings.theme.background === '#000000' ? '#ffffff' : '#000000'}; text-align: center; padding: 20px; font-family: \${settings.theme.fontFamily}; font-size: \${settings.theme.fontSize}; border: 1px solid #ccc; border-radius: 8px;">
-            <div style="margin-bottom: 10px;">Split Flap Display</div>
-            <div style="font-weight: bold; letter-spacing: 0.2em;">\${settings.config.text}</div>
-            <div style="margin-top: 10px; font-size: 0.7em; opacity: 0.7;">Error: \${error.message}</div>
-          </div>
-        \`;
-      }
-    }
-  };
-  
-  // Initialize when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDisplay);
-  } else {
-    initDisplay();
-  }
-})();
+  })();
 </script>
 <!-- End Split Flap Display Embed -->`;
-
-  return embedCode;
 }
 
 // Generate a standalone HTML page with the display
@@ -540,78 +365,8 @@ export function generateStandaloneHTML(
   config: SplitFlapConfig, 
   theme: ThemeConfig
 ): string {
-  const embedCode = generateEmbedCode(config, theme, {
-    width: '100%',
-    height: 'auto',
-    embedType: 'cdn'
-  });
-  
-  // Create a simple CSS-only split flap effect as backup
-  const simpleSplitFlap = `
-    <div class="simple-split-flap">
-      ${config.text.padEnd(config.length, config.padChar).split('').map((char, index) => `
-        <div class="flap-char" data-char="${char}" style="animation-delay: ${index * 100}ms;">
-          <div class="char-display">${char}</div>
-        </div>
-      `).join('')}
-    </div>
-    
-    <style>
-      .simple-split-flap {
-        display: flex;
-        justify-content: center;
-        gap: 2px;
-        font-family: ${theme.fontFamily};
-        font-size: ${theme.fontSize};
-      }
-      
-      .flap-char {
-        background: #333;
-        color: #fff;
-        width: 1.2em;
-        height: 1.5em;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px;
-        position: relative;
-        overflow: hidden;
-        animation: flipIn 0.6s ease-out forwards;
-        opacity: 0;
-      }
-      
-      .char-display {
-        font-weight: bold;
-        text-align: center;
-      }
-      
-      @keyframes flipIn {
-        0% {
-          opacity: 0;
-          transform: rotateX(-90deg);
-        }
-        50% {
-          opacity: 0.5;
-          transform: rotateX(0deg);
-        }
-        100% {
-          opacity: 1;
-          transform: rotateX(0deg);
-        }
-      }
-      
-      .flap-char::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 0;
-        right: 0;
-        height: 1px;
-        background: rgba(255,255,255,0.3);
-        z-index: 1;
-      }
-    </style>
-  `;
+  // Create a self-contained split-flap display using vanilla JavaScript
+  const chars = config.text.padEnd(config.length, config.padChar).split('');
   
   return `<!DOCTYPE html>
 <html lang="en">
@@ -619,12 +374,12 @@ export function generateStandaloneHTML(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Split Flap Display - ${config.text}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share:wght@700&display=swap" rel="stylesheet">
   <style>
     body {
       margin: 0;
       padding: 0;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
@@ -632,76 +387,226 @@ export function generateStandaloneHTML(
       font-family: ${theme.fontFamily};
     }
     
-    #split-flap-container {
-      text-align: center;
-      margin-bottom: 20px;
+    .split-flap-container {
+      display: flex;
+      gap: ${theme.characterSpacing};
+      padding: 40px;
+      background: ${theme.background};
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     }
     
-    #fallback-container {
-      display: none;
+    .flap-character {
+      position: relative;
+      width: ${theme.fontSize};
+      height: calc(${theme.fontSize} * 1.5);
+      perspective: 1000px;
+    }
+    
+    .flap-card {
+      position: absolute;
+      width: 100%;
+      height: 50%;
+      background: ${theme.background === '#000000' ? '#1a1a1a' : '#333'};
+      color: ${theme.background === '#000000' ? '#e0e0e0' : '#fff'};
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: ${theme.fontSize};
+      font-weight: bold;
+      overflow: hidden;
+      border: 1px solid ${theme.background === '#000000' ? '#444' : '#555'};
+    }
+    
+    .flap-card.top {
+      top: 0;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      transform-origin: bottom;
+    }
+    
+    .flap-card.bottom {
+      bottom: 0;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      transform-origin: top;
+      align-items: flex-start;
+    }
+    
+    .flap-card .char {
+      position: absolute;
+      width: 100%;
       text-align: center;
     }
     
-    .loading-message {
-      color: ${theme.background === '#000000' ? '#ffffff' : '#333333'};
+    .flap-card.top .char {
+      bottom: 0;
+      transform: translateY(50%);
+    }
+    
+    .flap-card.bottom .char {
+      top: 0;
+      transform: translateY(-50%);
+    }
+    
+    /* Hinge line */
+    ${config.hinge ? `
+    .flap-character::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.5);
+      transform: translateY(-50%);
+      z-index: 10;
+    }` : ''}
+    
+    /* Animation classes */
+    .flap-card.animating {
+      animation: flip ${config.timing}ms ease-in-out forwards;
+    }
+    
+    .flap-card.top.animating {
+      animation-name: flipTop;
+    }
+    
+    .flap-card.bottom.animating {
+      animation-name: flipBottom;
+    }
+    
+    @keyframes flipTop {
+      0% {
+        transform: rotateX(0deg);
+      }
+      100% {
+        transform: rotateX(-90deg);
+      }
+    }
+    
+    @keyframes flipBottom {
+      0% {
+        transform: rotateX(90deg);
+      }
+      100% {
+        transform: rotateX(0deg);
+      }
+    }
+    
+    /* Theme classes */
+    ${theme.className ? `
+    .${theme.className.split(' ')[0]} .flap-card {
+      ${theme.className.includes('light') ? `
+        background: #f0f0f0;
+        color: #333;
+        border-color: #ccc;
+      ` : ''}
+      ${theme.className.includes('XL') ? `
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      ` : ''}
+    }` : ''}
+    
+    /* Info section */
+    .info {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: ${theme.background === '#000000' ? '#888' : '#666'};
       font-size: 14px;
-      margin-top: 20px;
-      opacity: 0.7;
     }
     
-    /* Theme styles */
-    ${theme.className ? `.${theme.className} { /* Add theme-specific styles here */ }` : ''}
+    .info h3 {
+      margin: 0 0 10px 0;
+      color: ${theme.background === '#000000' ? '#ccc' : '#333'};
+    }
   </style>
 </head>
 <body>
-  <div id="split-flap-container">
-    ${embedCode}
-    <div class="loading-message">Loading split flap display...</div>
+  <div class="split-flap-container ${theme.className || ''}">
+    ${chars.map((char, index) => `
+      <div class="flap-character" data-char="${char}">
+        <div class="flap-card top">
+          <span class="char">${char === ' ' ? '&nbsp;' : char}</span>
+        </div>
+        <div class="flap-card bottom">
+          <span class="char">${char === ' ' ? '&nbsp;' : char}</span>
+        </div>
+      </div>
+    `).join('')}
   </div>
   
-  <div id="fallback-container">
-    <h2 style="color: ${theme.background === '#000000' ? '#ffffff' : '#333333'}; margin-bottom: 20px;">Split Flap Display</h2>
-    ${simpleSplitFlap}
-    <div class="loading-message" style="margin-top: 20px;">
-      Using CSS fallback display
-    </div>
+  <div class="info">
+    <h3>Split Flap Display</h3>
+    <p>Text: "${config.text}" | Theme: ${theme.name} | Characters: ${config.characterSet.length}</p>
+    <p>Created with Split Flap Display Builder</p>
   </div>
 
   <script>
-    // Fallback mechanism
-    let loadingTimeout = setTimeout(() => {
-      console.log('Loading timeout - switching to fallback display');
-      document.getElementById('split-flap-container').style.display = 'none';
-      document.getElementById('fallback-container').style.display = 'block';
-    }, 10000); // 10 second timeout
-
-    // Listen for successful load
-    window.addEventListener('message', function(event) {
-      if (event.data === 'split-flap-loaded') {
-        clearTimeout(loadingTimeout);
-        document.querySelector('.loading-message').style.display = 'none';
+    // Animate the display on load
+    document.addEventListener('DOMContentLoaded', function() {
+      const characters = document.querySelectorAll('.flap-character');
+      const targetText = "${config.text}".padEnd(${config.length}, "${config.padChar}");
+      const characterSet = "${config.characterSet}";
+      
+      // Initial animation
+      characters.forEach((charEl, index) => {
+        const targetChar = targetText[index];
+        const currentChar = charEl.dataset.char;
+        
+        if (currentChar !== targetChar) {
+          setTimeout(() => {
+            animateCharacter(charEl, currentChar, targetChar, characterSet);
+          }, index * 100); // Stagger the animations
+        }
+      });
+      
+      // Function to animate a single character
+      function animateCharacter(element, fromChar, toChar, chars) {
+        const topCard = element.querySelector('.flap-card.top');
+        const bottomCard = element.querySelector('.flap-card.bottom');
+        
+        // Start animation
+        topCard.classList.add('animating');
+        
+        setTimeout(() => {
+          // Update the character
+          topCard.querySelector('.char').textContent = toChar === ' ' ? '' : toChar;
+          bottomCard.querySelector('.char').textContent = toChar === ' ' ? '' : toChar;
+          element.dataset.char = toChar;
+          
+          // Reset animation
+          topCard.classList.remove('animating');
+          bottomCard.classList.add('animating');
+          
+          setTimeout(() => {
+            bottomCard.classList.remove('animating');
+          }, ${config.timing});
+        }, ${config.timing / 2});
       }
+      
+      // Optional: Add continuous animation
+      let animationIndex = 0;
+      const messages = ["${config.text}", "SPLIT FLAP", "DISPLAY", "${config.text}"];
+      
+      setInterval(() => {
+        animationIndex = (animationIndex + 1) % messages.length;
+        const newText = messages[animationIndex].padEnd(${config.length}, "${config.padChar}");
+        
+        characters.forEach((charEl, index) => {
+          const currentChar = charEl.dataset.char;
+          const targetChar = newText[index];
+          
+          if (currentChar !== targetChar) {
+            setTimeout(() => {
+              animateCharacter(charEl, currentChar, targetChar, characterSet);
+            }, index * 50);
+          }
+        });
+      }, 5000); // Change text every 5 seconds
     });
-
-    // Alternative detection - check if React component mounted
-    const checkIfLoaded = () => {
-      const container = document.querySelector('[id^="split-flap-"]');
-      if (container && container.children.length > 1) {
-        clearTimeout(loadingTimeout);
-        document.querySelector('.loading-message').style.display = 'none';
-        return true;
-      }
-      return false;
-    };
-
-    // Check periodically for 8 seconds
-    let checks = 0;
-    const checkInterval = setInterval(() => {
-      checks++;
-      if (checkIfLoaded() || checks > 40) { // 40 checks * 200ms = 8 seconds
-        clearInterval(checkInterval);
-      }
-    }, 200);
   </script>
 </body>
 </html>`;
