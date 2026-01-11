@@ -1,0 +1,9 @@
+## Node / React build artifacts
+sample-file/build/
+
+## Dependency caches (shouldn't be tracked)
+sample-file/node_modules/.cache/
+
+## OS / editor noise
+.DS_Store
+
