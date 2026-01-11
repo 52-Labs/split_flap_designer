@@ -1,0 +1,7 @@
+{
+  "framework": "create-react-app",
+  "installCommand": "npm --prefix sample-file ci --legacy-peer-deps",
+  "buildCommand": "npm --prefix sample-file run build",
+  "outputDirectory": "sample-file/build",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
