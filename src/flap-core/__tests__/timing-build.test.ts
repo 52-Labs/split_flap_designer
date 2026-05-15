@@ -9,7 +9,7 @@ function spec(over: Partial<MarqueeSpec> = {}): MarqueeSpec {
     size: 'lg',
     accent: 'beacon',
     dot: 'plain',
-    timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0 },
+    timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0, spinCycles: 3 },
     trigger: 'onLoad',
     background: { kind: 'canvas' },
     ...over,
@@ -44,20 +44,21 @@ describe('buildTimeline', () => {
   });
 
   it('every tile starts at entryMs when stagger=0', () => {
-    const tl = buildTimeline(spec({ timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0 } }));
+    const tl = buildTimeline(spec({ timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0, spinCycles: 3 } }));
     expect(tl.tiles[0]!.startMs).toBe(350);
     expect(tl.tiles[1]!.startMs).toBe(350);
   });
 
   it('staggers tile starts by `stagger` ms when stagger > 0', () => {
-    const tl = buildTimeline(spec({ text: 'ABC', length: 3, timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 40 } }));
+    const tl = buildTimeline(spec({ text: 'ABC', length: 3, timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 40, spinCycles: 3 } }));
     expect(tl.tiles[0]!.startMs).toBe(350);
     expect(tl.tiles[1]!.startMs).toBe(390);
     expect(tl.tiles[2]!.startMs).toBe(430);
   });
 
   it('doneMs = startMs + (path.length-1)*rapidMs + landingMs', () => {
-    const tl = buildTimeline(spec({ text: 'A' /* from ' ' to 'A' is distance 1, direct flip */, length: 1 }));
+    // spinCycles: 0 forces a direct land (path = [target]) regardless of charset distance.
+    const tl = buildTimeline(spec({ text: 'A', length: 1, timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0, spinCycles: 0 } }));
     const t = tl.tiles[0]!;
     expect(t.path).toHaveLength(1);
     expect(t.doneMs).toBe(t.startMs + 0 + 300);

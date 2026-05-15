@@ -68,10 +68,26 @@ function resolveTargets(spec: MarqueeSpec): string[] {
  */
 export function buildTimeline(spec: MarqueeSpec): Timeline {
   const targets = resolveTargets(spec);
-  const { rapidMs, landingMs, entryMs, stagger } = spec.timing;
+  const { rapidMs, landingMs, entryMs, stagger, spinCycles } = spec.timing;
 
   const tiles: TileTimeline[] = targets.map((target, i) => {
-    const path = getCharacterPath(CHARS, ' ', target);
+    let path = getCharacterPath(CHARS, ' ', target);
+
+    if (path.length > 0) {
+      // Desired path length: spinCycles rapid flips + 1 landing flip.
+      const desiredLength = spinCycles + 1;
+      if (path.length < desiredLength) {
+        // Pad with random intermediate chars before the target.
+        while (path.length < desiredLength) {
+          const randomIdx = Math.floor(Math.random() * CHARS.length);
+          path.splice(path.length - 1, 0, CHARS[randomIdx]!);
+        }
+      } else if (path.length > desiredLength) {
+        // Trim: keep first (desiredLength-1) intermediates + target.
+        path = [...path.slice(0, desiredLength - 1), path[path.length - 1]!];
+      }
+    }
+
     const startMs = entryMs + i * stagger;
     const steps = path.length;
     const doneMs = steps === 0

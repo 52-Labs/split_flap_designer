@@ -32,6 +32,8 @@ export interface Timing {
   entryMs: number;
   /** Ms between adjacent tile starts. 0 = lockstep. 0–80. */
   stagger: number;
+  /** Number of rapid spin cycles before the landing flip. 0 = direct land. 0–8. */
+  spinCycles: number;
 }
 
 export interface MarqueeSpec {

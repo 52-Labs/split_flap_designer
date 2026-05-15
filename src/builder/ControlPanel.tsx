@@ -94,14 +94,15 @@ export function ControlPanel({ spec, set, setTiming }: Props) {
       <div className="stage stage-section">
         <span className="stage-num">03 · MOTION</span>
         <h3>Timing</h3>
+        <Slider label="Animation length" unit="" min={0} max={8} step={1} value={spec.timing.spinCycles} onChange={(v) => setTiming({ spinCycles: v })} />
         <Slider label="Rapid cycle"  unit="ms" min={10}  max={120} step={5}  value={spec.timing.rapidMs}   onChange={(v) => setTiming({ rapidMs: v })} />
         <Slider label="Landing flip" unit="ms" min={120} max={900} step={20} value={spec.timing.landingMs} onChange={(v) => setTiming({ landingMs: v })} />
         <Slider label="Entry delay"  unit="ms" min={0}   max={1200} step={50} value={spec.timing.entryMs}   onChange={(v) => setTiming({ entryMs: v })} />
         <Slider label="Stagger"      unit="ms" min={0}   max={80}  step={5}  value={spec.timing.stagger}   onChange={(v) => setTiming({ stagger: v })} />
         <div className="ctrl">
-          <button className="lab-btn ghost sm" onClick={() => setTiming({ rapidMs: 20, landingMs: 200, entryMs: 0 })}>Snappy</button>
-          <button className="lab-btn ghost sm" onClick={() => setTiming({ rapidMs: 30, landingMs: 300, entryMs: 350 })}>Default</button>
-          <button className="lab-btn ghost sm" onClick={() => setTiming({ rapidMs: 60, landingMs: 600, entryMs: 600 })}>Languid</button>
+          <button className="lab-btn ghost sm" onClick={() => setTiming({ rapidMs: 20, landingMs: 200, entryMs: 0,   spinCycles: 1 })}>Snappy</button>
+          <button className="lab-btn ghost sm" onClick={() => setTiming({ rapidMs: 30, landingMs: 300, entryMs: 350, spinCycles: 3 })}>Default</button>
+          <button className="lab-btn ghost sm" onClick={() => setTiming({ rapidMs: 60, landingMs: 600, entryMs: 600, spinCycles: 5 })}>Languid</button>
         </div>
         <div className="field">
           <label className="lab-label">Trigger</label>

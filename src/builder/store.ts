@@ -7,7 +7,7 @@ export const DEFAULT_SPEC: MarqueeSpec = {
   size: 'xl',
   accent: 'beacon',
   dot: 'plain',
-  timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0 },
+  timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0, spinCycles: 3 },
   trigger: 'onLoad',
   background: { kind: 'canvas' },
 };
