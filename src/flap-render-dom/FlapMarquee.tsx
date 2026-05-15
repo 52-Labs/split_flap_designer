@@ -13,25 +13,27 @@ const SIZE_PX: Record<MarqueeSpec['size'], number> = {
   sm: 22, md: 30, lg: 42, xl: 60,
 };
 
-/** A single tile rendered as the four-half DOM the flap.css expects. */
+/**
+ * A single tile.
+ *
+ * Idle/settled: rendered as ONE element (`.lab-flap-static`) holding the
+ *   full glyph. The 52 Labs Tile font bakes its own hinge line into each
+ *   glyph, so a single un-clipped character already gives us the seam we
+ *   want — no top/bottom assembly required. This is what kills the
+ *   "double-hinge" artifact: there is no clip boundary to disagree with
+ *   the font's hinge.
+ *
+ * Flipping (rapid/landing): rendered as the four-half 3D rig the flip
+ *   animation needs (back/front × top/bottom).
+ *     back-top    ← TO     (revealed when front-top falls away)
+ *     back-bottom ← FROM   (covered when front-bottom rises in)
+ *     front-top   ← FROM
+ *     front-bottom ← TO
+ */
 function Flap({ visual, rapidMs, landingMs }: { visual: TileVisual; rapidMs: number; landingMs: number }) {
-  // What goes on each half is determined by which transition this tile is in.
-  //   back-top    ← TO     (revealed when front-top falls away)
-  //   back-bottom ← FROM   (covered when front-bottom rises in)
-  //   front-top   ← FROM
-  //   front-bottom ← TO
-  // For idle/settled, all four halves show the same char and no animation runs.
-  let from: string;
-  let to: string;
-  let flipping = false;
-
-  if (visual.state === 'idle' || visual.state === 'settled') {
-    from = to = visual.char;
-  } else {
-    from = visual.from;
-    to = visual.to;
-    flipping = true;
-  }
+  const flipping = visual.state === 'rapid' || visual.state === 'landing';
+  const from = flipping ? visual.from : visual.char;
+  const to   = flipping ? visual.to   : visual.char;
 
   const ref = useRef<HTMLSpanElement>(null);
   // Restart the CSS animation by toggling .is-flipping on each new (from, to) pair.
@@ -61,17 +63,23 @@ function Flap({ visual, rapidMs, landingMs }: { visual: TileVisual; rapidMs: num
       ref={ref}
       style={{ ['--lab-flap-half-dur' as never]: `${halfMs}ms` }}
     >
-      <span className="lab-flap-half lab-flap-back-top"><span>{to}</span></span>
-      <span className="lab-flap-half lab-flap-back-bottom"><span>{from}</span></span>
-      <span className="lab-flap-half lab-flap-front-top"><span>{from}</span></span>
-      <span className="lab-flap-half lab-flap-front-bottom"><span>{to}</span></span>
-      <span className="lab-flap-hinge" />
+      {flipping ? (
+        <>
+          <span className="lab-flap-half lab-flap-back-top"><span>{to}</span></span>
+          <span className="lab-flap-half lab-flap-back-bottom"><span>{from}</span></span>
+          <span className="lab-flap-half lab-flap-front-top"><span>{from}</span></span>
+          <span className="lab-flap-half lab-flap-front-bottom"><span>{to}</span></span>
+          <span className="lab-flap-hinge" />
+        </>
+      ) : (
+        <span className="lab-flap-static">{from}</span>
+      )}
     </span>
   );
 }
 
 export function FlapMarquee({ spec, onReplayRef }: Props) {
-  const { visuals, replay } = useFlapAnimation(spec);
+  const { visuals, dotVisual, replay } = useFlapAnimation(spec);
 
   // Expose replay() to the parent.
   useEffect(() => { onReplayRef?.(replay); }, [onReplayRef, replay]);
@@ -88,6 +96,13 @@ export function FlapMarquee({ spec, onReplayRef }: Props) {
   // Class list mirrors the reference HTML's lab-mq + size class.
   const sizeClass = spec.size === 'md' ? '' : ` ${spec.size}`;
 
+  // The dot mirrors the letter tiles: it's a full split-flap that spins
+  // through color codepoints (E000…E007) before landing on the spec's
+  // accent — same idea as Vestaboard's color flap. `dotVisual` from the
+  // hook drives the same per-frame state machine the letter Flaps use.
+  // For custom-hex accents there's no font glyph, so we fall back to the
+  // labs.css CSS-bg dot (the :has(.lab-flap) overrides in flap.css won't
+  // fire when no .lab-flap child is rendered).
   const dot = spec.dot !== 'none' ? (
     <span
       className={
@@ -95,7 +110,15 @@ export function FlapMarquee({ spec, onReplayRef }: Props) {
         (spec.dot === 'gold' ? ' gold' : '') +
         (spec.dot === 'chev' ? ' chev' : '')
       }
-    />
+    >
+      {dotVisual !== null && (
+        <Flap
+          visual={dotVisual}
+          rapidMs={spec.timing.rapidMs}
+          landingMs={spec.timing.landingMs}
+        />
+      )}
+    </span>
   ) : null;
 
   return (

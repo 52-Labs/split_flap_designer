@@ -6,8 +6,8 @@ describe('CHARS', () => {
   it('starts with space (the "blank tile")', () => {
     expect(CHARS[0]).toBe(' ');
   });
-  it('contains uppercase A-Z and digits and the canonical punctuation', () => {
-    expect(CHARS).toBe(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
+  it('contains uppercase A-Z and digits and a hyphen', () => {
+    expect(CHARS).toBe(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-');
   });
   it('has no duplicates', () => {
     expect(new Set(CHARS).size).toBe(CHARS.length);
@@ -53,12 +53,15 @@ describe('normalizeChar', () => {
   it('passes through already-supported characters', () => {
     expect(normalizeChar('B')).toBe('B');
     expect(normalizeChar('5')).toBe('5');
-    expect(normalizeChar('!')).toBe('!');
+    expect(normalizeChar('-')).toBe('-');
     expect(normalizeChar(' ')).toBe(' ');
   });
   it('returns null for unsupported characters', () => {
     expect(normalizeChar('@')).toBeNull();
     expect(normalizeChar('#')).toBeNull();
+    expect(normalizeChar('!')).toBeNull();
+    expect(normalizeChar('.')).toBeNull();
+    expect(normalizeChar('?')).toBeNull();
     expect(normalizeChar('é')).toBeNull();
   });
 });

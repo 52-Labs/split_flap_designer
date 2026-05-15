@@ -30,10 +30,14 @@
   perspective: 600px;
   letter-spacing: 0;
   gap: 0;
-  /* Lift tiles up slightly — the Gate52Tile glyphs sit optically low within
-     their em-square, so a small negative translateY re-centers them in the
-     bezel. Tune this value if the size changes. */
-  transform: translateY(-0.06em);
+  /* Cancel the +0.04em nudge from labs.css. That nudge existed to make
+     letters line up with the old CSS-painted dot, but in animated mode
+     the dot is now a real .lab-flap rendered from the same Tile font,
+     so letters and dot already share the same vertical baseline. With
+     the nudge active, the entire row sits 0.04em below the bezel's
+     geometric center; zeroing it puts the plates dead-center in the
+     bounding box. */
+  transform: none;
 }
 
 /* ── One digit (character cell) ─────────────────────────────────────── */
@@ -53,6 +57,27 @@
 /* Last tile — reset so the bezel's right padding shows cleanly. */
 .lab-mq.is-animated .lab-mq-text > .lab-flap:last-child {
   margin-right: 0;
+}
+
+/* ── Static (idle/settled) tile.
+   Rendered as one element holding the full glyph — no clip boundary,
+   no four-half assembly. The 52 Labs Tile font bakes its own hinge into
+   the glyph, so the single character already shows the correct seam.
+   This is what avoids the "double hinge" artifact you'd otherwise see
+   when the font's hinge and the half-clip's edge don't align to the
+   sub-pixel. ─────────────────────────────────────────────────────── */
+.lab-flap-static {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1em;
+  font: inherit;
+  color: inherit;
+  user-select: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* ── A clipped half — paints the WHOLE glyph in a span sized 200% high,
@@ -129,16 +154,21 @@
 .lab-flap-hinge { display: none; }
 
 /* ── Color-dot variant — Gate52Tile PUA glyphs U+E000–U+E007 ─────────
-      The font renders each codepoint as a solid-colour split-flap tile,
-      geometrically identical to a letter tile. No CSS background is
-      needed — the glyph IS the colored square.
+      The font renders each codepoint as a solid-colour split-flap tile
+      (E000 teal · E001 lilac · E002 indigo · E003 slate · E004 coral ·
+       E005 yellow · E006 olive · E007 moss), geometrically identical to
+      a letter tile. The glyph IS the colored square, so we host a child
+      .lab-flap inside the dot and let the font do the work.
 
       Critical rules:
       1. font-family + font-size on the dot so child .lab-flap's 1em
          resolves to the tile size (not the inherited body size).
       2. NO overflow:hidden — it collapses preserve-3d on descendants,
          breaking the 3D flip. The .lab-flap-half already clips each half.
-      3. perspective matches .lab-mq-text for consistent 3D depth.   ── */
+      3. perspective matches .lab-mq-text for consistent 3D depth.
+      4. When the dot HAS a child .lab-flap (the PUA path), suppress the
+         static CSS bg + ::after hinge from 52labs.css so we don't paint
+         a second colored square on top of the flap.                ── */
 .lab-mq.is-animated .lab-mq-dot {
   font-family:   var(--lab-font-tile);
   font-size:     var(--mq-tile);
@@ -146,17 +176,15 @@
   width:         var(--mq-tile);
   height:        var(--mq-tile);
   align-self:    center;
-  transform:     translateY(-0.06em);
   margin-right:  var(--mq-tile-gap, -0.28em);
-  background:    transparent !important;
   position:      relative;
   border-radius: 1px;
   flex-shrink:   0;
 }
-
-/* Suppress the static hinge ::after from 52labs.css — our .lab-flap-hinge
-   element renders the correct seam at z-index 3 above the flap layers. */
-.lab-mq.is-animated .lab-mq-dot::after { content: none !important; }
+.lab-mq.is-animated .lab-mq-dot:has(.lab-flap) {
+  background: transparent !important;
+}
+.lab-mq.is-animated .lab-mq-dot:has(.lab-flap)::after { content: none !important; }
 
 /* Focus ring for keyboard users on tab-flippable marquees. */
 .lab-mq.is-animated[tabindex]:focus-visible {

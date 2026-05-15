@@ -65,6 +65,13 @@ export interface TileTimeline {
 export interface Timeline {
   /** Per-tile timelines, indexed by tile position. */
   tiles: TileTimeline[];
+  /**
+   * Timeline for the colored leading dot, or null when no dot is shown
+   * (dot === 'none') or the accent has no font-glyph form (custom hex).
+   * Cycles through random color-tile PUA codepoints before landing on
+   * the spec's chosen accent — Vestaboard-style.
+   */
+  dot: TileTimeline | null;
   /** ms at which every tile is settled, plus a 200 ms tail. */
   totalMs: number;
 }

@@ -13,6 +13,8 @@ import { tileVisualAt } from '../flap-core/state';
  */
 export function useFlapAnimation(spec: MarqueeSpec): {
   visuals: TileVisual[];
+  /** Visual state for the leading color dot; null when no dot timeline. */
+  dotVisual: TileVisual | null;
   replay: () => void;
   playing: boolean;
 } {
@@ -20,10 +22,16 @@ export function useFlapAnimation(spec: MarqueeSpec): {
   const initial = ' '; // every tile begins blank
   const startRef = useRef<number | null>(null);
 
+  const dotVisualFor = (tMs: number): TileVisual | null => {
+    if (!timeline.dot) return null;
+    return tileVisualAt(timeline.dot, tMs, initial, spec.timing.rapidMs, spec.timing.landingMs);
+  };
+
   // The visual array is stored in state so React renders on each RAF tick.
   const [visuals, setVisuals] = useState<TileVisual[]>(
     () => timeline.tiles.map((t) => tileVisualAt(t, 0, initial, spec.timing.rapidMs, spec.timing.landingMs))
   );
+  const [dotVisual, setDotVisual] = useState<TileVisual | null>(() => dotVisualFor(0));
   const [playing, setPlaying] = useState(false);
 
   // When the spec changes, we settle to the new state's final view immediately,
@@ -34,6 +42,9 @@ export function useFlapAnimation(spec: MarqueeSpec): {
         state: 'settled' as const,
         char: t.path.length === 0 ? initial : t.path[t.path.length - 1]!,
       })));
+      setDotVisual(timeline.dot
+        ? { state: 'settled', char: timeline.dot.path[timeline.dot.path.length - 1]! }
+        : null);
     }
   }, [timeline]);
 
@@ -48,6 +59,7 @@ export function useFlapAnimation(spec: MarqueeSpec): {
         tileVisualAt(tl, t, initial, spec.timing.rapidMs, spec.timing.landingMs),
       );
       setVisuals(next);
+      setDotVisual(dotVisualFor(t));
       if (t < timeline.totalMs) {
         raf = requestAnimationFrame(tick);
       } else {
@@ -75,5 +87,5 @@ export function useFlapAnimation(spec: MarqueeSpec): {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { visuals, replay, playing };
+  return { visuals, dotVisual, replay, playing };
 }

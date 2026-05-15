@@ -8,6 +8,13 @@ export interface RecordOptions {
   scale: number;
   /** Optional: cap total duration. Defaults to timeline.totalMs. */
   durationMs?: number;
+  /**
+   * Forwarded to `renderFrame` — when set, every frame paints this color
+   * around the bezel instead of the spec's stage background. The
+   * transparent-GIF path uses a sentinel here and pairs it with the
+   * encoder's `transparent` color option.
+   */
+  bgOverride?: string | null;
 }
 
 /**
@@ -34,7 +41,7 @@ export async function recordAnimation(
 
   for (let i = 0; i < frameCount; i++) {
     const t = i * frameMs;
-    renderFrame(canvas, spec, timeline, t, opts.scale);
+    renderFrame(canvas, spec, timeline, t, opts.scale, { bgOverride: opts.bgOverride });
     await sink.add(canvas, frameMs);
     sink.onProgress?.((i + 1) / frameCount);
   }

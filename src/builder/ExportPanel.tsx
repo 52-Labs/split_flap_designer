@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { MarqueeSpec } from '../types';
 import { Segmented } from './controls/Segmented';
-import { createSink, resolveFormat, exportPng } from '../encoders';
+import { createSink, resolveFormat, exportPng, TRANSPARENT_SENTINEL } from '../encoders';
 import type { Format } from '../encoders';
 import { recordAnimation } from '../flap-render-canvas/recordAnimation';
 import { buildTimeline } from '../flap-core/timing';
@@ -51,6 +51,7 @@ export function ExportPanel({ spec }: Props) {
   const [fps, setFps]       = useState<'24'|'30'|'60'>('30');
   const [scale, setScale]   = useState<'1'|'2'|'3'>('2');
   const [loop, setLoop]     = useState<'once'|'loop'>('loop');
+  const [transparent, setTransparent] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError]   = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -73,14 +74,23 @@ export function ExportPanel({ spec }: Props) {
         blob = await exportPng(spec, Number(scale));
         ext = 'png';
       } else {
+        // Transparent only applies to GIF (other encoders are full-color
+        // video formats). Pair the sink's sentinel color with the same
+        // sentinel forwarded to renderFrame as the background fill.
+        const useTransparent = effective === 'gif' && transparent;
         const sink = createSink(effective, {
           format: effective,
           fps: Number(fps),
           scale: Number(scale),
           loop: loop === 'loop',
+          transparent: useTransparent,
         })!;
         sink.onProgress = setProgress;
-        blob = await recordAnimation(spec, sink, { fps: Number(fps), scale: Number(scale) });
+        blob = await recordAnimation(spec, sink, {
+          fps: Number(fps),
+          scale: Number(scale),
+          bgOverride: useTransparent ? TRANSPARENT_SENTINEL : undefined,
+        });
       }
       download(blob, filename(spec, ext));
       setProgress(1);
@@ -117,6 +127,25 @@ export function ExportPanel({ spec }: Props) {
           <div className="field">
             <label className="lab-label">Loop</label>
             <Segmented value={loop} options={LOOP_OPTS} onChange={setLoop} />
+          </div>
+        )}
+
+        {format === 'gif' && (
+          <div className="field">
+            <div className="field-row">
+              <label className="lab-label" htmlFor="transparent-bg">Background</label>
+              <button
+                id="transparent-bg"
+                type="button"
+                role="switch"
+                aria-checked={transparent}
+                className={'lab-toggle' + (transparent ? ' on' : '')}
+                onClick={() => setTransparent((v) => !v)}
+              />
+            </div>
+            <span className="lab-meta">
+              {transparent ? 'Transparent — stage background is dropped' : 'Solid — uses the stage background'}
+            </span>
           </div>
         )}
 

@@ -1,6 +1,6 @@
-import type { Accent, AppKey } from '../types';
+import type { Accent, AppKey, MarqueeSpec } from '../types';
 
-export const CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-';
+export const CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
 
 /** Canonical 52 Labs app palette. */
 export const APP_COLORS: Record<AppKey | 'gold', string> = {
@@ -27,6 +27,29 @@ export const APP_GLYPHS: Record<AppKey | 'gold', string> = {
   counts:    '\uE007',
   gold:      '\uE005', // gold reuses the trackr yellow glyph
 };
+
+/**
+ * The 8 unique colored-tile codepoints (E000…E007). Used as the spin
+ * pool when the dot flap cycles through colors before landing on its
+ * target — same idea as a Vestaboard's color flap.
+ */
+export const COLOR_TILE_GLYPHS: readonly string[] = [
+  '\uE000', '\uE001', '\uE002', '\uE003',
+  '\uE004', '\uE005', '\uE006', '\uE007',
+];
+
+/**
+ * Resolve the spec to the PUA glyph the colored dot should LAND on,
+ * or `null` if the dot has no font-glyph form (custom-hex accent, or
+ * dot === 'none'). Shared by the DOM renderer, the canvas renderer,
+ * and the dot-timeline builder so they all agree on the final state.
+ */
+export function dotGlyphForSpec(spec: MarqueeSpec): string | null {
+  if (spec.dot === 'none') return null;
+  if (spec.dot === 'gold') return APP_GLYPHS.gold;
+  if (typeof spec.accent === 'string') return APP_GLYPHS[spec.accent];
+  return null;
+}
 
 /**
  * Resolve an Accent to its hex colour, honouring the `custom` escape hatch.

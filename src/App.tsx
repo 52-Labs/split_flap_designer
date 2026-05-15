@@ -11,13 +11,8 @@ export default function App() {
       <header className="hdr">
         <div>
           <span className="lab-eyebrow">Motion · Marquee</span>
-          <h1>Flap<br />builder.</h1>
+          <h1>Split-flap<br />builder.</h1>
         </div>
-        <p className="lede">
-          Design a <strong>Gate52</strong> split-flap marquee and export it as
-          a GIF or MP4. The look is locked to the 52 Labs system; the motion
-          is the same four-half, two-phase flip the rest of the suite uses.
-        </p>
       </header>
 
       <div className="builder-grid">

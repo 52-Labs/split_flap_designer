@@ -1,5 +1,5 @@
 import type { MarqueeSpec, Timeline, TileTimeline } from '../types';
-import { CHARS, normalizeText } from './charset';
+import { CHARS, COLOR_TILE_GLYPHS, dotGlyphForSpec, normalizeText } from './charset';
 
 /* ============================================================================
    Path planner — direct port of getCharacterPath() from
@@ -96,6 +96,51 @@ export function buildTimeline(spec: MarqueeSpec): Timeline {
     return { startMs, path, doneMs };
   });
 
-  const totalMs = tiles.reduce((m, t) => Math.max(m, t.doneMs), 0) + TAIL_MS;
-  return { tiles, totalMs };
+  const dot = buildDotTimeline(spec);
+
+  const allDones = [...tiles.map((t) => t.doneMs), dot?.doneMs ?? 0];
+  const totalMs = Math.max(0, ...allDones) + TAIL_MS;
+  return { tiles, dot, totalMs };
+}
+
+/**
+ * Build the timeline for the colored dot. Like a letter tile, it spins
+ * through `spinCycles` random color glyphs (E000…E007) and then lands
+ * on the spec's chosen accent. Mirrors the Vestaboard mechanic where
+ * the color flap is itself a split-flap that rotates.
+ *
+ * Returns null when no dot should animate (dot === 'none' or accent is
+ * a custom hex without a font-glyph form — in that case the renderer
+ * paints a static colored square).
+ */
+export function buildDotTimeline(spec: MarqueeSpec): TileTimeline | null {
+  const target = dotGlyphForSpec(spec);
+  if (target === null) return null;
+
+  const { rapidMs, landingMs, entryMs, spinCycles } = spec.timing;
+  const startMs = entryMs;
+
+  // Build a spin path: `spinCycles` random color glyphs that aren't the
+  // target, then the target. With spinCycles === 0 we still want a
+  // single landing flip so the dot reads as a flap (matches letter
+  // behavior when the path is non-empty).
+  const path: string[] = [];
+  for (let i = 0; i < spinCycles; i++) {
+    let g = COLOR_TILE_GLYPHS[Math.floor(Math.random() * COLOR_TILE_GLYPHS.length)]!;
+    // Avoid landing the spin on the target prematurely — it reads as a
+    // missing flip when the same color shows for two consecutive steps.
+    if (g === target) {
+      g = COLOR_TILE_GLYPHS[(COLOR_TILE_GLYPHS.indexOf(g) + 1) % COLOR_TILE_GLYPHS.length]!;
+    }
+    // Also avoid two identical adjacent spin colors for the same reason.
+    if (path.length > 0 && g === path[path.length - 1]) {
+      g = COLOR_TILE_GLYPHS[(COLOR_TILE_GLYPHS.indexOf(g) + 1) % COLOR_TILE_GLYPHS.length]!;
+    }
+    path.push(g);
+  }
+  path.push(target);
+
+  const steps = path.length;
+  const doneMs = startMs + (steps - 1) * rapidMs + landingMs;
+  return { startMs, path, doneMs };
 }
