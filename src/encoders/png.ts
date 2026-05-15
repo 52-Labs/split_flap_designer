@@ -10,7 +10,7 @@ export async function exportPng(spec: MarqueeSpec, scale: number): Promise<Blob>
   await ensureTileFont();
   const tl = buildTimeline(spec);
   const canvas = document.createElement('canvas');
-  renderFrame(canvas, spec, tl.totalMs, scale);
+  renderFrame(canvas, spec, tl, tl.totalMs, scale);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
   });

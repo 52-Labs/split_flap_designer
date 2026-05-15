@@ -34,7 +34,7 @@ export async function recordAnimation(
 
   for (let i = 0; i < frameCount; i++) {
     const t = i * frameMs;
-    renderFrame(canvas, spec, t, opts.scale);
+    renderFrame(canvas, spec, timeline, t, opts.scale);
     await sink.add(canvas, frameMs);
     sink.onProgress?.((i + 1) / frameCount);
   }

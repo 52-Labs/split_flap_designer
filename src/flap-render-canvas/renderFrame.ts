@@ -1,6 +1,5 @@
-import type { MarqueeSpec, TileVisual } from '../types';
+import type { MarqueeSpec, TileVisual, Timeline } from '../types';
 import { accentColor } from '../flap-core/charset';
-import { buildTimeline } from '../flap-core/timing';
 import { tileVisualAt } from '../flap-core/state';
 import { computeHalfTransform } from './flipMath';
 
@@ -147,6 +146,7 @@ function paintTile(
 export function renderFrame(
   canvas: HTMLCanvasElement,
   spec: MarqueeSpec,
+  timeline: Timeline,
   tMs: number,
   scale: number,
 ): void {
@@ -168,7 +168,6 @@ export function renderFrame(
   paintBezelAndDot(ctx, spec, dims);
 
   // Compute the visuals for this t.
-  const timeline = buildTimeline(spec);
   const tile = SIZE_PX[spec.size];
   const pad = PAD_PX[spec.size];
   const dotWidth = spec.dot === 'none' ? 0 : tile + 2;
