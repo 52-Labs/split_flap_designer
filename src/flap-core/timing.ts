@@ -1,3 +1,6 @@
+import type { MarqueeSpec, Timeline, TileTimeline } from '../types';
+import { CHARS, normalizeText } from './charset';
+
 /* ============================================================================
    Path planner — direct port of getCharacterPath() from
    52labs.com/src/lib/components/SplitFlapDisplay.svelte (as found in the
@@ -41,4 +44,42 @@ export function getCharacterPath(chars: string, from: string, to: string): strin
   }
   path.push(chars[toIdx]!);
   return path;
+}
+
+const TAIL_MS = 200;
+
+/**
+ * Resolve a spec into the exact characters each tile must land on,
+ * given the initial state ("all tiles show a space").
+ */
+function resolveTargets(spec: MarqueeSpec): string[] {
+  const { normalized } = normalizeText(spec.text);
+  const padded = normalized.length >= spec.length
+    ? normalized.slice(0, spec.length)
+    : normalized + ' '.repeat(spec.length - normalized.length);
+  return [...padded];
+}
+
+/**
+ * Build the per-tile timeline for a single playthrough. Initial state for
+ * every tile is ' ' (the blank tile). Returns deterministic structure;
+ * `path` contents themselves come from getCharacterPath which is random
+ * for long distances.
+ */
+export function buildTimeline(spec: MarqueeSpec): Timeline {
+  const targets = resolveTargets(spec);
+  const { rapidMs, landingMs, entryMs, stagger } = spec.timing;
+
+  const tiles: TileTimeline[] = targets.map((target, i) => {
+    const path = getCharacterPath(CHARS, ' ', target);
+    const startMs = entryMs + i * stagger;
+    const steps = path.length;
+    const doneMs = steps === 0
+      ? startMs
+      : startMs + (steps - 1) * rapidMs + landingMs;
+    return { startMs, path, doneMs };
+  });
+
+  const totalMs = tiles.reduce((m, t) => Math.max(m, t.doneMs), 0) + TAIL_MS;
+  return { tiles, totalMs };
 }
