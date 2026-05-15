@@ -14,7 +14,7 @@ const SIZE_PX: Record<MarqueeSpec['size'], number> = {
 };
 
 /** A single tile rendered as the four-half DOM the flap.css expects. */
-function Flap({ visual }: { visual: TileVisual }) {
+function Flap({ visual, rapidMs, landingMs }: { visual: TileVisual; rapidMs: number; landingMs: number }) {
   // What goes on each half is determined by which transition this tile is in.
   //   back-top    ← TO     (revealed when front-top falls away)
   //   back-bottom ← FROM   (covered when front-bottom rises in)
@@ -48,8 +48,19 @@ function Flap({ visual }: { visual: TileVisual }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, flipping]);
 
+  // The CSS animation is one half-flip of duration --lab-flap-half-dur,
+  // followed by the second half via animation-delay. So one full visual flip
+  // takes 2 × half-dur. Match it to spec timing for the active phase.
+  const halfMs = visual.state === 'landing'
+    ? Math.round(landingMs / 2)
+    : Math.round(rapidMs / 2);
+
   return (
-    <span className="lab-flap" ref={ref}>
+    <span
+      className="lab-flap"
+      ref={ref}
+      style={{ ['--lab-flap-half-dur' as never]: `${halfMs}ms` }}
+    >
       <span className="lab-flap-half lab-flap-back-top"><span>{to}</span></span>
       <span className="lab-flap-half lab-flap-back-bottom"><span>{from}</span></span>
       <span className="lab-flap-half lab-flap-front-top"><span>{from}</span></span>
@@ -95,7 +106,14 @@ export function FlapMarquee({ spec, onReplayRef }: Props) {
     >
       {dot}
       <span className="lab-mq-text">
-        {visuals.map((v, i) => <Flap key={i} visual={v} />)}
+        {visuals.map((v, i) => (
+          <Flap
+            key={i}
+            visual={v}
+            rapidMs={spec.timing.rapidMs}
+            landingMs={spec.timing.landingMs}
+          />
+        ))}
       </span>
     </div>
   );
