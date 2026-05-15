@@ -1,9 +1,10 @@
 import { useBuilderStore } from './builder/store';
 import { ControlPanel } from './builder/ControlPanel';
 import { Stage } from './builder/Stage';
+import { ExportPanel } from './builder/ExportPanel';
 
 export default function App() {
-  const { spec, set, setTiming, reset } = useBuilderStore();
+  const { spec, set, setTiming } = useBuilderStore();
 
   return (
     <div className="lab page">
@@ -22,16 +23,7 @@ export default function App() {
       <div className="builder-grid">
         <ControlPanel spec={spec} set={set} setTiming={setTiming} />
         <Stage spec={spec} />
-        <aside className="builder-stack">
-          <div className="stage stage-section">
-            <span className="stage-num">05 · EXPORT</span>
-            <h3>Render</h3>
-            <p className="stage-note">Coming in Phase E.</p>
-            <div className="ctrl">
-              <button className="lab-btn ghost sm" onClick={reset}>Reset spec</button>
-            </div>
-          </div>
-        </aside>
+        <ExportPanel spec={spec} />
       </div>
 
       <footer className="footnote">
