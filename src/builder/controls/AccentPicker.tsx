@@ -1,6 +1,7 @@
 import type { Accent } from '../../types';
 import { APP_COLORS } from '../../flap-core/charset';
 import { APP_KEYS } from '../../types';
+import { HexInput } from './HexInput';
 
 interface Props {
   value: Accent;
@@ -34,17 +35,10 @@ export function AccentPicker({ value, onChange }: Props) {
       </div>
       <div className="field-row" style={{ marginTop: 8 }}>
         <label className="lab-label">Custom hex</label>
-        <input
-          className="lab-input"
-          style={{ width: 110 }}
-          type="text"
-          maxLength={7}
+        <HexInput
           value={isCustom ? value.custom : ''}
           placeholder={currentHex}
-          onChange={(e) => {
-            const v = e.target.value.trim();
-            if (/^#[0-9A-Fa-f]{6}$/.test(v)) onChange({ custom: v });
-          }}
+          onCommit={(hex) => onChange({ custom: hex })}
         />
       </div>
     </div>
