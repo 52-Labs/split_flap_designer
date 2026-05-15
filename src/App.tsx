@@ -1,12 +1,48 @@
 export default function App() {
   return (
-    <div className="lab" style={{ padding: 40 }}>
-      <span className="lab-eyebrow">Motion · Marquee</span>
-      <h1 className="lab-title lg" style={{ marginTop: 16 }}>Design system loaded.</h1>
-      <hr className="lab-rule" style={{ marginTop: 16 }} />
-      <p className="lab-body" style={{ marginTop: 16 }}>
-        If you can read this in Barlow, with the title in 52 Labs Display and a 24×3 gold rule above, the system is wired.
-      </p>
+    <div className="lab page">
+      <header className="hdr">
+        <div>
+          <span className="lab-eyebrow">Motion · Marquee</span>
+          <h1>Flap<br />builder.</h1>
+        </div>
+        <p className="lede">
+          Design a <strong>Gate52</strong> split-flap marquee and export it as
+          a GIF or MP4. The look is locked to the 52 Labs system; the motion
+          is the same four-half, two-phase flip the rest of the suite uses.
+        </p>
+      </header>
+
+      <div className="builder-grid">
+        <aside className="builder-stack">
+          <div className="stage stage-section">
+            <span className="stage-num">01 · MESSAGE</span>
+            <h3>Text</h3>
+            <p className="stage-note">Controls go here in Task C4.</p>
+          </div>
+        </aside>
+        <main className="stage" style={{ minHeight: 320, alignItems: 'center', justifyContent: 'center' }}>
+          <span className="stage-note">Preview goes here in Task C5.</span>
+        </main>
+        <aside className="builder-stack">
+          <div className="stage stage-section">
+            <span className="stage-num">04 · EXPORT</span>
+            <h3>Render</h3>
+            <p className="stage-note">Export controls go here in Task E6.</p>
+          </div>
+        </aside>
+      </div>
+
+      <footer className="footnote">
+        <div>
+          <div className="stage-label" style={{ marginBottom: 6 }}>52 Labs · Split-Flap Builder</div>
+          <span>v0.1</span>
+        </div>
+        <div className="lab-mq sm">
+          <span className="lab-mq-dot gold"></span>
+          <span className="lab-mq-text">52 LABS</span>
+        </div>
+      </footer>
     </div>
   );
 }

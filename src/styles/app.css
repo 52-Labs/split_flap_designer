@@ -1,0 +1,204 @@
+/* ============================================================================
+   BUILDER SHELL — adapts the reference HTML's .page / .hdr / .sec / .stage
+   primitives plus a three-column rails grid.
+============================================================================ */
+
+html, body { margin: 0; padding: 0; background: var(--lab-canvas); }
+body {
+  font-family: var(--lab-font-body);
+  color: var(--lab-ink-2);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.page { max-width: 1240px; margin: 0 auto; padding: 56px 40px 96px; }
+
+/* ── Header ────────────────────────────────────────────────────────── */
+.hdr {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 48px;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--lab-rule);
+  padding-bottom: 28px;
+  margin-bottom: 56px;
+}
+.hdr h1 {
+  font-family: var(--lab-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 88px;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--lab-ink);
+  margin: 16px 0 0;
+}
+.hdr .lede {
+  color: var(--lab-ink-3);
+  font-size: 15px;
+  line-height: 1.6;
+  padding-bottom: 8px;
+}
+.hdr .lede strong { color: var(--lab-ink); font-weight: 600; }
+
+/* ── Section frame ─────────────────────────────────────────────────── */
+.sec { margin-top: 56px; }
+.sec-head {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--lab-rule);
+  padding-bottom: 12px;
+}
+.sec-head .num {
+  font-family: var(--lab-font-display);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--lab-ink-4);
+  margin-bottom: 10px;
+  display: inline-flex; align-items: center; gap: 12px;
+}
+.sec-head .num::before {
+  content: ""; width: 24px; height: 2px; background: var(--lab-gold);
+}
+.sec-head h2 {
+  font-family: var(--lab-font-display);
+  font-size: 28px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: -0.005em; line-height: 1; color: var(--lab-ink);
+  margin: 0;
+}
+.sec-head .r { color: var(--lab-ink-3); font-size: 13px; line-height: 1.55; padding-bottom: 2px; }
+.sec-head .r strong { color: var(--lab-ink); font-weight: 600; }
+
+/* ── Showcase / panel card ─────────────────────────────────────────── */
+.stage {
+  background: var(--lab-card);
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-r-3);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.stage.dark {
+  background: #0A0A0A;
+  border-color: rgba(245,243,238,0.08);
+}
+.stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.stage-label {
+  font-family: var(--lab-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--lab-ink-4);
+}
+.stage-note {
+  font-family: var(--lab-font-body);
+  font-size: 12px;
+  color: var(--lab-ink-4);
+}
+
+/* ── Row helper (used inside stages) ───────────────────────────────── */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.row.tight { gap: 8px; }
+.row.center { justify-content: center; }
+
+/* ── Action footer inside a stage ──────────────────────────────────── */
+.ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--lab-rule-strong);
+}
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+.footnote {
+  margin-top: 80px;
+  border-top: 1px solid var(--lab-rule);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  color: var(--lab-ink-4);
+  font-size: 12px;
+}
+
+/* ── Provenance pill ───────────────────────────────────────────────── */
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--lab-rule-strong);
+  border-radius: 999px;
+  font-family: var(--lab-font-mono);
+  font-size: 10.5px;
+  color: var(--lab-ink-3);
+  background: var(--lab-card);
+}
+.source-pill::before {
+  content: "";
+  width: 6px; height: 6px;
+  background: var(--lab-gold);
+  border-radius: 999px;
+}
+
+/* ============================================================================
+   BUILDER LAYOUT — three rails: controls / stage / export.
+============================================================================ */
+.builder-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.builder-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Each control section sits in its own .stage; .stage-section adds a numbered
+   header pattern that mirrors .sec-head but at panel scale. */
+.stage-section .stage-num {
+  font-family: var(--lab-font-display);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--lab-ink-4);
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 4px;
+}
+.stage-section .stage-num::before {
+  content: ""; width: 18px; height: 2px; background: var(--lab-gold);
+}
+.stage-section h3 {
+  font-family: var(--lab-font-display);
+  font-size: 16px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0; line-height: 1; color: var(--lab-ink);
+  margin: 0;
+}
+
+/* Field stack within a section. */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.field-row .lab-label { margin-bottom: 0; }
+
+/* ── Responsive: collapse rails below 1024px ───────────────────────── */
+@media (max-width: 1024px) {
+  .builder-grid { grid-template-columns: 1fr; }
+}
