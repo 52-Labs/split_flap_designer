@@ -1,3 +1,5 @@
+import { FlapMarquee } from './flap-render-dom/FlapMarquee';
+
 export default function App() {
   return (
     <div className="lab page">
@@ -21,8 +23,19 @@ export default function App() {
             <p className="stage-note">Controls go here in Task C4.</p>
           </div>
         </aside>
-        <main className="stage" style={{ minHeight: 320, alignItems: 'center', justifyContent: 'center' }}>
-          <span className="stage-note">Preview goes here in Task C5.</span>
+        <main className="stage" style={{ alignItems: 'center', justifyContent: 'center', padding: '48px' }}>
+          <FlapMarquee
+            spec={{
+              text: 'BEACON',
+              length: 6,
+              size: 'xl',
+              accent: 'beacon',
+              dot: 'plain',
+              timing: { rapidMs: 30, landingMs: 300, entryMs: 350, stagger: 0 },
+              trigger: 'onLoad',
+              background: { kind: 'canvas' },
+            }}
+          />
         </main>
         <aside className="builder-stack">
           <div className="stage stage-section">
