@@ -7,6 +7,8 @@
 
 A small web app for designing a single Gate52-style split-flap marquee animation and exporting it as a GIF, MP4, WebM, or PNG. The reference look and mechanic are taken from the existing `Flap Animation _offline_.html` demo (the "52 Labs" marquee); the existing `sample-file/` React app is buggy and replaced wholesale.
 
+The **builder UI itself follows the 52 Labs Platform Design System**, as documented in `docs/52 Labs — Platform Design System.pdf` and instantiated in the CSS at the top of the reference HTML. The builder is a 52 Labs app, not a generic React app — paper-canvas background, Display + Barlow typography, gold rule, transit-grammar accents, and the same primitives the rest of the suite uses.
+
 ## Non-goals (v1)
 
 - Multi-line marquees, multi-marquee stages.
@@ -15,6 +17,7 @@ A small web app for designing a single Gate52-style split-flap marquee animation
 - Saving / loading presets to disk or localStorage.
 - Mobile-first layout. Desktop only; mobile is best-effort.
 - A11y audit beyond keyboard navigation of form controls.
+- Dark mode for the builder chrome (the 52 Labs system reserves dark for "now playing" surfaces; the builder is a working surface and stays paper-light). Users can still pick a dark *stage background* for their marquee.
 
 ## Decisions
 
@@ -67,6 +70,93 @@ interface FrameSink {
 - Center: `<Stage>` rendering one `<FlapMarquee>` against the chosen background.
 - Right rail: `<ExportPanel>` — format, FPS, scale, loop, progress, download.
 - Single `useReducer` store. State reflected to the URL as a base64-json query param (refresh-safe, shareable, zero persistence code).
+
+## Visual design — 52 Labs system adherence
+
+The builder is presented as one of the 52 Labs apps. Its app-accent is **Beacon teal** (`#0E8E96`) by default; the user's chosen marquee accent does NOT change the chrome.
+
+### Foundational rules (non-negotiable)
+
+- **Canvas:** body background is `--lab-canvas` (`#F4F2EC`, warm paper). Never pure white, never grey.
+- **Type stack:** locked. `52 Labs Display` for headings/eyebrows/labels/KPI numbers; `Barlow` for body and form controls; `52 Labs Tile` only inside `.lab-mq`; `JetBrains Mono`/`IBM Plex Mono` for code-like values (filename, query param, dimensions readout). No other faces.
+- **Gold rule:** every section heading carries the 24×2 gold rule (`--lab-gold` `#FFE000`) — eyebrow's `::before`, plus a long hairline below the page header. The gold is the brand signature; preserve it.
+- **Shadows:** almost none. Cards get `--lab-shadow-card` only. No glossy effects.
+- **Radii:** 2/4/6 px (`--lab-r-1..3`). The marquee bezel keeps its 4 px corners; UI surfaces are 6 px.
+- **Hairlines:** warm rgba ink, never pure black. Use `--lab-rule` / `--lab-rule-strong` / `--lab-rule-soft`.
+- **Motion:** `--lab-t-fast` (120 ms) for state changes (hover, focus, segment switch); `--lab-t-base` (200 ms) for layout transitions. Don't invent new durations.
+
+### Surface inventory — which primitive renders which builder surface
+
+| Builder surface              | 52 Labs primitive                                                        | Notes                                                                |
+| ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Page header                  | `.lab-eyebrow` (`MOTION · MARQUEE`) + `.lab-title.lg` ("Flap builder.")  | Identical treatment to the reference HTML's `<header class="hdr">`.  |
+| Page container               | The reference HTML's `.page` pattern — `max-width: 1240px; margin: 0 auto; padding: 56px 40px 96px;` over `.lab-canvas` body | NOT `.lab-shell`. The builder is a single-page work surface, not a nav app. |
+| Numbered section headers     | `.sec-head` (gold-ruled): `01 · MESSAGE`, `02 · TILE`, `03 · MOTION`, `04 · EXPORT` | One per builder section. Identical grammar to the reference HTML.    |
+| Section container            | `.stage` from the reference HTML's showcase styles (white card, 36 px padding, 6 px radius) | The control panels and the preview both sit in their own `.stage`.   |
+| Sub-section labels inside a stage | `.stage-label` (uppercase, letter-spaced)                           | E.g. `TEXT`, `TIMING`, `BACKGROUND`.                                 |
+| Form labels                  | `.lab-label`                                                             |                                                                      |
+| Text input (message)         | `.lab-input`                                                             | Character counter rendered as `.lab-meta` to the right.              |
+| Size, FPS, Scale, Loop, etc. | `.lab-segments` + `.lab-seg`                                             | Segmented controls everywhere a small enumerated choice is needed.   |
+| Accent picker                | Row of `.lab-bullet.lg` swatches (one per app) + custom-hex `.lab-input` | Bullets are the 52 Labs route markers — perfect for accent choice.   |
+| Dot variant                  | `.lab-segments` showing `PLAIN · CHEV · GOLD · NONE`                     |                                                                      |
+| Sliders (rapid/landing/etc.) | Custom slider styled to match — track uses `--lab-canvas-soft`, fill uses `--app-accent`, thumb is `--lab-ink` square with `--lab-r-1`. Matches `.lab-progress` visual language. | The reference HTML's `TweakSlider` was a React component; we'll re-skin to match the system primitives. |
+| Slider value readout         | `.lab-num` (display font, 13 px, tabular-nums) — same scale as a form value, not a KPI | E.g. `30 ms`. `.lab-num.kpi` is reserved for the export panel's frame counter. |
+| Timing presets               | Row of `.lab-btn.ghost.sm`: `Snappy · Default · Languid`                 |                                                                      |
+| Replay / primary actions     | `.lab-btn.primary` (ink-on-paper) for "Render", `.lab-btn.accent` (gold-on-ink) for "Replay" | One primary + one accent per surface, max.                            |
+| Secondary actions            | `.lab-btn.ghost` for "Reset", `.lab-btn.quiet` for "Copy URL"            |                                                                      |
+| Status / unsupported notice  | `.lab-chip.warn` (e.g. "MP4 unavailable — falling back to WebM")         |                                                                      |
+| Out-of-charset warning       | `.lab-chip.bad` listing offending characters                             |                                                                      |
+| FPS / Scale / Format readout in export panel | `.lab-plate` (numeric platform-style plate)              | E.g. `[ 30 FPS ]`, `[ 2× ]`.                                         |
+| Render progress              | `.lab-progress` with frame count as `.lab-num.kpi.compact` to the right  | The one place a KPI scale is used in the builder.                    |
+| Export filename / URL share  | `.lab-mono`                                                              |                                                                      |
+| Export success card          | `.lab-card.tinted` with a "Download" `.lab-btn.primary`                  |                                                                      |
+| Footer                       | `.footnote` pattern from reference HTML: design-system label + `.lab-mq.sm` "52 LABS" nameplate with gold dot | This makes the app self-identify as part of the suite.               |
+| Background of the stage      | `.lab-card` (the user can switch to `.dark` per their `background` choice — that affects the stage only, not the builder chrome) | The chrome itself never goes dark.                                   |
+
+### Page layout
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│  MOTION · MARQUEE                                                        │
+│  Flap                                                                    │
+│  builder.                          ────── gold rule ──────               │
+│  Design a Gate52 split-flap and export it as a GIF or MP4.               │
+├──────────────────────────────────────────────────────────────────────────┤
+│ ┌────────────────────┐  ┌────────────────────────┐  ┌─────────────────┐ │
+│ │ 01 · MESSAGE       │  │                        │  │ 04 · EXPORT     │ │
+│ │ [text input]       │  │                        │  │ Format [GIF|MP4]│ │
+│ │ length: ●─────○ 8  │  │   ┌──────────────┐    │  │ FPS    [24|30|60│ │
+│ │                    │  │   │  ▣ B E A C O N    │ │  │ Scale  [1×|2×|3×│ │
+│ │ 02 · TILE          │  │   └──────────────┘    │  │ Loop   [once|loop│ │
+│ │ size  [sm|md|lg|xl]│  │                        │  │                 │ │
+│ │ dot   [plain|chev|]│  │   [▶ Replay] [Trigger] │  │  ┌────────────┐ │ │
+│ │ accent ● ● ● ● ●   │  │                        │  │  │ Render     │ │ │
+│ │                    │  │                        │  │  └────────────┘ │ │
+│ │ 03 · MOTION        │  │                        │  │  progress ───── │ │
+│ │ rapid    ●──── 30  │  │                        │  │  ↓ Download     │ │
+│ │ landing  ●──── 300 │  │                        │  │                 │ │
+│ │ entry    ●──── 350 │  │                        │  │                 │ │
+│ │ Snappy Default Lang│  │                        │  │                 │ │
+│ └────────────────────┘  └────────────────────────┘  └─────────────────┘ │
+│                                                                          │
+│        ─────── 52 LABS · PLATFORM DESIGN SYSTEM ───────  [▣ 52 LABS]    │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+Max content width: 1240 px (matches the reference HTML's `.page`). The center stage stretches to fill what the two rails don't take. On viewports below 1024 px the rails collapse to the bottom; below 720 px the controls become a single column. Mobile is best-effort, not polished.
+
+### Dark mode
+
+Not in scope. The 52 Labs dark variant exists for "now playing" surfaces; the builder is a working surface and stays in the paper-light theme. The user can pick a dark *stage background* for their marquee — that only affects the preview/export, not the chrome.
+
+### Style implementation
+
+`src/styles/tokens.css` and `src/styles/flap.css` are imported verbatim from the reference HTML's first two `<style>` blocks, with two trims:
+
+1. Drop the `data-app="…"` blocks for apps the builder doesn't use (we keep `beacon` for self-identification plus all the accents the user can pick, which is all of them — so this trim is essentially a no-op; keep them all).
+2. Drop the per-app aliases that have nothing to do with this app (`[data-app="terminal"]`, `[data-app="union"]`, `[data-app="dispatch"]`, `[data-app="signal"]` already collapse to existing accents, so this also turns out to be a no-op).
+
+Net: we ship the system file as-is. `src/styles/app.css` only contains the page-shell grid (`.hdr`, `.sec`, `.sec-head`, `.stage`, `.footnote`, and the three-column builder layout). Everything else uses the system primitives as-imported.
 
 ## Data model
 
@@ -150,16 +240,19 @@ The new pipeline never touches the DOM. It has its own state machine, its own re
 ├── vite.config.ts
 ├── public/
 │   └── fonts/
-│       ├── Gate52Tile-Regular.woff2
-│       ├── Gate52Tile-Regular.woff
-│       └── Gate52Display-Regular.woff2
+│       ├── Gate52Tile-Regular.woff2       # tile glyphs (the marquee)
+│       ├── Gate52Tile-Regular.woff        # fallback
+│       ├── Gate52Display-Regular.woff2    # headings, eyebrows, labels, KPI numerics
+│       ├── Gate52Display-Regular.woff     # fallback
+│       └── Barlow-*.woff2                 # 300/400/500/600/700 + italic — body text
+│                                          # (Barlow comes via Google Fonts CDN in dev; self-hosted woff2 in prod build)
 ├── src/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── styles/
-│   │   ├── tokens.css           # 52 Labs design tokens (subset)
-│   │   ├── flap.css             # .lab-mq + .lab-flap CSS (preview only)
-│   │   └── app.css              # builder chrome
+│   │   ├── labs.css             # 52 Labs design system, imported verbatim from reference HTML's first <style> block (tokens, type, cards, buttons, chips, forms, segments, plates, bullets, etc.)
+│   │   ├── flap.css             # .lab-mq + .lab-flap CSS (preview only) — second <style> block from reference HTML
+│   │   └── app.css              # builder shell only: .page, .hdr, .sec, .sec-head, .stage, .stage-head, .stage-label, .footnote, plus the three-column rails grid
 │   ├── flap-core/
 │   │   ├── charset.ts
 │   │   ├── timing.ts
