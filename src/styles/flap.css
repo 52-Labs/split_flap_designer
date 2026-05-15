@@ -1,0 +1,165 @@
+/* ============================================================================
+   52 LABS · Split-flap animation rig — v2
+   ----------------------------------------------------------------------------
+   Ported from `52labs.com/src/lib/components/SplitFlapDisplay.svelte`.
+   Same four-half mechanic, same character-path timing (rapid blur cycles +
+   slow landing flip), wired onto the existing `.lab-mq` component.
+
+   Each digit is FOUR clipped halves stacked on top of each other:
+
+     ┌─── back-top    ── TO   char's top    (z 1, static)
+     │                              shown when front-top falls away
+     │
+     ├─── front-top   ── FROM char's top    (z 2, transform-origin: bottom)
+     │                              rotates  0 → -90deg in first half
+     │
+     │           ─── HINGE LINE (z 3) ─────
+     │
+     ├─── front-bottom ── TO  char's bottom (z 2, transform-origin: top)
+     │                              starts at  90deg → 0 in second half
+     │
+     └─── back-bottom ── FROM char's bottom (z 1, static)
+                                   covered when front-bottom rises in
+============================================================================ */
+
+/* ── Wrapper: 3D-aware row of digits ────────────────────────────────── */
+.lab-mq.is-animated .lab-mq-text {
+  display: inline-flex;
+  align-items: stretch;
+  height: 1em;
+  perspective: 600px;
+  letter-spacing: 0;
+  gap: 0;
+  /* Lift tiles up slightly — the Gate52Tile glyphs sit optically low within
+     their em-square, so a small negative translateY re-centers them in the
+     bezel. Tune this value if the size changes. */
+  transform: translateY(-0.06em);
+}
+
+/* ── One digit (character cell) ─────────────────────────────────────── */
+.lab-flap {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: top;
+  transform-style: preserve-3d;
+  /* Pull tiles flush — closes the font's built-in sidebearing gap so
+     adjacent tiles share one thin border instead of two separate ones.
+     Tune --mq-tile-gap to taste (more negative = tighter). */
+  margin-right: var(--mq-tile-gap, -0.28em);
+}
+
+/* Last tile — reset so the bezel's right padding shows cleanly. */
+.lab-mq.is-animated .lab-mq-text > .lab-flap:last-child {
+  margin-right: 0;
+}
+
+/* ── A clipped half — paints the WHOLE glyph in a span sized 200% high,
+      and lets `overflow: hidden` keep only the relevant half visible.
+      Mirrors the Svelte original line-for-line. ──────────────────────── */
+.lab-flap-half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lab-flap-half > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  line-height: 1em;
+  /* No nudge here — the parent .lab-mq-text already carries translateY(0.04em)
+     from 52labs.css. Duplicating it here would double-shift glyphs below
+     their visual centre in the tile box. */
+  user-select: none;
+}
+
+/* Top halves anchor to the top of the cell. */
+.lab-flap-back-top,
+.lab-flap-front-top { top: 0; }
+
+/* Bottom halves anchor to the bottom of the cell and pull the inner
+   span up by 100% so its bottom half ends up inside the visible window. */
+.lab-flap-back-bottom,
+.lab-flap-front-bottom { bottom: 0; }
+.lab-flap-back-bottom > span,
+.lab-flap-front-bottom > span { top: -100%; }
+
+/* Layer order. Back halves underneath, front halves on top so they can
+   cover the back until they rotate away / rotate into view. */
+.lab-flap-back-top,
+.lab-flap-back-bottom { z-index: 1; }
+.lab-flap-front-top,
+.lab-flap-front-bottom { z-index: 2; }
+
+/* The two animated halves. Front-top falls forward (around its bottom
+   edge), front-bottom rises up from edge-on (around its top edge). */
+.lab-flap-front-top    { transform-origin: 50% 100%; }
+.lab-flap-front-bottom { transform-origin: 50%   0%;
+                         transform: rotateX(90deg); }
+
+/* ── Keyframes — identical to the 52labs.com source. ────────────────── */
+@keyframes lab-flip-top    { 100% { transform: rotateX(-90deg); } }
+@keyframes lab-flip-bottom { 100% { transform: rotateX(  0deg); } }
+
+/* The `.is-flipping` class drives both animations. They share the same
+   total `--anim-duration`; the top half runs in the first half (ease-in,
+   falling), and the bottom rises in the second half (ease-out, landing). */
+.lab-flap.is-flipping .lab-flap-front-top {
+  animation: lab-flip-top var(--lab-flap-half-dur, 150ms) ease-in forwards;
+}
+.lab-flap.is-flipping .lab-flap-front-bottom {
+  animation: lab-flip-bottom var(--lab-flap-half-dur, 150ms) ease-out forwards;
+  animation-delay: var(--lab-flap-half-dur, 150ms);
+}
+
+/* ── Hinge: hidden — Gate52Tile font bakes its own hinge line into every
+   glyph (both letter tiles and PUA colour tiles). The CSS hinge would
+   double the seam. ──────────────────────────────────────────────────── */
+.lab-flap-hinge { display: none; }
+
+/* ── Color-dot variant — Gate52Tile PUA glyphs U+E000–U+E007 ─────────
+      The font renders each codepoint as a solid-colour split-flap tile,
+      geometrically identical to a letter tile. No CSS background is
+      needed — the glyph IS the colored square.
+
+      Critical rules:
+      1. font-family + font-size on the dot so child .lab-flap's 1em
+         resolves to the tile size (not the inherited body size).
+      2. NO overflow:hidden — it collapses preserve-3d on descendants,
+         breaking the 3D flip. The .lab-flap-half already clips each half.
+      3. perspective matches .lab-mq-text for consistent 3D depth.   ── */
+.lab-mq.is-animated .lab-mq-dot {
+  font-family:   var(--lab-font-tile);
+  font-size:     var(--mq-tile);
+  perspective:   600px;
+  width:         var(--mq-tile);
+  height:        var(--mq-tile);
+  align-self:    center;
+  transform:     translateY(-0.06em);
+  margin-right:  var(--mq-tile-gap, -0.28em);
+  background:    transparent !important;
+  position:      relative;
+  border-radius: 1px;
+  flex-shrink:   0;
+}
+
+/* Suppress the static hinge ::after from 52labs.css — our .lab-flap-hinge
+   element renders the correct seam at z-index 3 above the flap layers. */
+.lab-mq.is-animated .lab-mq-dot::after { content: none !important; }
+
+/* Focus ring for keyboard users on tab-flippable marquees. */
+.lab-mq.is-animated[tabindex]:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
+}
