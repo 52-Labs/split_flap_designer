@@ -135,6 +135,18 @@ export function ExportPanel({ spec }: Props) {
             <span className="val">{Math.round(progress * totalFrames)} / {totalFrames}</span>
           </div>
         )}
+
+        <div className="ctrl">
+          <button
+            className="lab-btn quiet"
+            onClick={() => { navigator.clipboard?.writeText(window.location.href); }}
+          >
+            Copy share URL
+          </button>
+          <span className="lab-mono lab-meta" style={{ alignSelf: 'center' }}>
+            {window.location.pathname}?s=…
+          </span>
+        </div>
       </div>
     </aside>
   );
