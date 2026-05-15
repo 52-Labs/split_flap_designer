@@ -2,6 +2,7 @@ import type { MarqueeSpec, Size, DotVariant, Trigger, BackgroundKind } from '../
 import { Segmented } from './controls/Segmented';
 import { Slider } from './controls/Slider';
 import { AccentPicker } from './controls/AccentPicker';
+import { HexInput } from './controls/HexInput';
 import { normalizeText } from '../flap-core/charset';
 
 interface Props {
@@ -116,16 +117,9 @@ export function ControlPanel({ spec, set, setTiming }: Props) {
         {spec.background.kind === 'custom' && (
           <div className="field-row">
             <label className="lab-label">Hex</label>
-            <input
-              className="lab-input"
-              type="text"
-              maxLength={7}
+            <HexInput
               value={spec.background.color ?? '#F4F2EC'}
-              onChange={(e) => {
-                if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
-                  set({ background: { kind: 'custom', color: e.target.value } });
-                }
-              }}
+              onCommit={(hex) => set({ background: { kind: 'custom', color: hex } })}
             />
           </div>
         )}
