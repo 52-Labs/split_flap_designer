@@ -1,0 +1,71 @@
+import type { Accent, AppKey } from '../types';
+
+export const CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-';
+
+/** Canonical 52 Labs app palette. */
+export const APP_COLORS: Record<AppKey | 'gold', string> = {
+  beacon:    '#0E8E96',
+  radar:     '#7B5BC4',
+  penn:      '#3551B2',
+  contracts: '#DF5849',
+  minnow:    '#4C5566',
+  trackr:    '#E5AE00',
+  breaker:   '#8C8530',
+  counts:    '#166B45',
+  gold:      '#FFE000',
+};
+
+/** Gate52Tile PUA codepoints — each glyph IS a coloured tile. */
+export const APP_GLYPHS: Record<AppKey | 'gold', string> = {
+  beacon:    '\uE000',
+  radar:     '\uE001',
+  penn:      '\uE002',
+  minnow:    '\uE003',
+  contracts: '\uE004',
+  trackr:    '\uE005',
+  breaker:   '\uE006',
+  counts:    '\uE007',
+  gold:      '\uE005', // gold reuses the trackr yellow glyph
+};
+
+/**
+ * Resolve an Accent to its hex colour, honouring the `custom` escape hatch.
+ * Used by the canvas renderer where we paint the dot procedurally.
+ */
+export function accentColor(a: Accent): string {
+  if (typeof a === 'object') return a.custom;
+  return APP_COLORS[a];
+}
+
+/**
+ * Normalize a single character to the Gate52Tile set: uppercase letters,
+ * pass through supported chars, return null for anything else.
+ */
+export function normalizeChar(c: string): string | null {
+  if (c.length !== 1) return null;
+  const u = c.toUpperCase();
+  return CHARS.includes(u) ? u : null;
+}
+
+export function isInCharset(c: string): boolean {
+  return normalizeChar(c) !== null;
+}
+
+/**
+ * Normalize a whole string. Unknown characters become spaces; the original
+ * string and a list of offending characters are returned for warning UI.
+ */
+export function normalizeText(text: string): { normalized: string; rejected: string[] } {
+  const rejected: string[] = [];
+  let out = '';
+  for (const ch of text) {
+    const n = normalizeChar(ch);
+    if (n === null) {
+      rejected.push(ch);
+      out += ' ';
+    } else {
+      out += n;
+    }
+  }
+  return { normalized: out, rejected };
+}
