@@ -1,5 +1,5 @@
 import type { MarqueeSpec, TileVisual, Timeline } from '../types';
-import { accentColor, dotGlyphForSpec } from '../flap-core/charset';
+import { accentColor } from '../flap-core/charset';
 import { tileVisualAt } from '../flap-core/state';
 import { computeHalfTransform } from './flipMath';
 
@@ -9,6 +9,11 @@ const SIZE_PX: Record<MarqueeSpec['size'], number> = {
 const PAD_PX: Record<MarqueeSpec['size'], number> = {
   sm: 2, md: 3, lg: 4, xl: 5,
 };
+
+// Mirrors the CSS `margin-right: var(--mq-tile-gap, -0.28em)` applied to
+// each .lab-flap and .lab-mq-dot in animated mode. The canvas renderer must
+// use the same stride so exported frames match the DOM preview.
+const TILE_GAP_RATIO = 0.28;
 
 const BG: Record<MarqueeSpec['background']['kind'], string> = {
   canvas: '#F4F2EC',
@@ -29,8 +34,13 @@ export interface RenderDims {
 export function computeDims(spec: MarqueeSpec): RenderDims {
   const tile = SIZE_PX[spec.size];
   const pad = PAD_PX[spec.size];
-  const tilesWidth = spec.length * tile;
-  const dotWidth = spec.dot === 'none' ? 0 : tile + 2;
+  const tileGap = Math.round(tile * TILE_GAP_RATIO);
+  // Each tile is `tile` px wide with a -tileGap margin on its right, except
+  // the last tile which has no margin. Matches CSS `.lab-flap` layout.
+  const tilesWidth = spec.length * tile - (spec.length - 1) * tileGap;
+  // Dot also carries -tileGap margin-right in animated mode (flap.css overrides
+  // labs.css's static +2px margin).
+  const dotWidth = spec.dot === 'none' ? 0 : tile - tileGap;
   const margin = 24;
   const width  = margin * 2 + dotWidth + tilesWidth + pad * 2;
   const height = margin * 2 + tile + pad * 2;
@@ -43,18 +53,12 @@ export function computeDims(spec: MarqueeSpec): RenderDims {
   return { width, height, bezel };
 }
 
-/** Pick the colour for the dot tile (used only for the custom-hex fallback). */
-function dotFill(spec: MarqueeSpec): string {
-  if (spec.dot === 'gold') return '#FFE000';
-  if (spec.dot === 'none') return 'transparent';
-  return accentColor(spec.accent);
-}
-
 /**
  * Paint the bezel (black plate) and the colored dot. The dot is driven
- * by its own TileTimeline (so it spins through colors before landing,
- * matching the DOM preview), or rendered as a flat colored square when
- * the accent has no font-glyph form (custom hex).
+ * by its own TileTimeline so it spins through colors before landing,
+ * matching the DOM preview. Custom-hex accents land on the backtick
+ * "blank tile" glyph, tinted to the accent color via `paintTile`'s
+ * fill argument (PUA glyphs ignore fill — their colors are baked in).
  */
 function paintBezelAndDot(
   ctx: CanvasRenderingContext2D,
@@ -71,33 +75,21 @@ function paintBezelAndDot(
   ctx.roundRect(bezel.x, bezel.y, bezel.w, bezel.h, 4);
   ctx.fill();
 
-  if (spec.dot === 'none') return;
+  if (spec.dot === 'none' || !timeline.dot) return;
 
   const dx = bezel.x + pad;
   const dy = bezel.y + pad;
-  const finalGlyph = dotGlyphForSpec(spec);
-
-  if (finalGlyph !== null && timeline.dot) {
-    // Drive the dot through the same state machine as letter tiles so
-    // the canvas export shows the spin → land choreography Vestaboard
-    // does. The result is one or two glyph paints clipped per half,
-    // identical to `paintTile`.
-    const visual = tileVisualAt(
-      timeline.dot,
-      tMs,
-      ' ',
-      spec.timing.rapidMs,
-      spec.timing.landingMs,
-    );
-    paintTile(ctx, visual, dx, dy, tile);
-  } else {
-    // Custom-hex accent (no font glyph available): paint a flat colored
-    // square with a thin hinge line at the mid-line.
-    ctx.fillStyle = dotFill(spec);
-    ctx.fillRect(dx, dy, tile, tile);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.fillRect(dx, dy + tile / 2 - 0.5, tile, 1);
-  }
+  const visual = tileVisualAt(
+    timeline.dot,
+    tMs,
+    ' ',
+    spec.timing.rapidMs,
+    spec.timing.landingMs,
+  );
+  // For custom-hex accents we tint the backtick glyph to the custom
+  // color; PUA spin glyphs ignore the fill since they're a color font.
+  const dotFill = typeof spec.accent === 'object' ? accentColor(spec.accent) : '#F5F3EE';
+  paintTile(ctx, visual, dx, dy, tile, dotFill);
 
   if (spec.dot === 'chev') {
     ctx.fillStyle = '#0A0A0A';
@@ -119,6 +111,7 @@ function paintTile(
   x: number,
   y: number,
   tile: number,
+  fill: string = '#F5F3EE',
 ) {
   const drawGlyph = (ch: string, scaleY: number, anchor: 'top' | 'bottom') => {
     if (scaleY <= 0) return;
@@ -138,7 +131,7 @@ function paintTile(
       ctx.scale(1, scaleY);
       ctx.translate(-(x + tile / 2), -(y + tile / 2));
     }
-    ctx.fillStyle = '#F5F3EE';
+    ctx.fillStyle = fill;
     ctx.font = `${tile}px "52 Labs Tile", "Courier New", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -179,6 +172,11 @@ export interface RenderFrameOptions {
    * fill entirely (leaves the canvas transparent — useful for PNG).
    */
   bgOverride?: string | null;
+  /**
+   * When true, the canvas is sized to the bezel only (no surrounding margin
+   * padding). The transform is shifted so the bezel starts at (0, 0).
+   */
+  crop?: boolean;
 }
 
 /**
@@ -196,14 +194,20 @@ export function renderFrame(
   options?: RenderFrameOptions,
 ): void {
   const dims = computeDims(spec);
-  const w = Math.round(dims.width * scale);
-  const h = Math.round(dims.height * scale);
+  const crop = options?.crop ?? false;
+  const canvasW = crop ? dims.bezel.w : dims.width;
+  const canvasH = crop ? dims.bezel.h : dims.height;
+  const offsetX = crop ? -dims.bezel.x : 0;
+  const offsetY = crop ? -dims.bezel.y : 0;
+
+  const w = Math.round(canvasW * scale);
+  const h = Math.round(canvasH * scale);
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2d context unavailable');
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, offsetX * scale, offsetY * scale);
 
   // Stage background. The override path lets export paint a transparent
   // sentinel (for GIF) or skip the fill entirely (for transparent PNG).
@@ -223,11 +227,13 @@ export function renderFrame(
   // Compute the visuals for this t.
   const tile = SIZE_PX[spec.size];
   const pad = PAD_PX[spec.size];
-  const dotWidth = spec.dot === 'none' ? 0 : tile + 2;
+  const tileGap = Math.round(tile * TILE_GAP_RATIO);
+  const stride = tile - tileGap; // matches CSS margin-right: -0.28em on .lab-flap
+  const dotWidth = spec.dot === 'none' ? 0 : stride; // dot also uses -tileGap margin
   const startX = dims.bezel.x + pad + dotWidth;
   const tileY = dims.bezel.y + pad;
   for (let i = 0; i < timeline.tiles.length; i++) {
     const v = tileVisualAt(timeline.tiles[i]!, tMs, ' ', spec.timing.rapidMs, spec.timing.landingMs);
-    paintTile(ctx, v, startX + i * tile, tileY, tile);
+    paintTile(ctx, v, startX + i * stride, tileY, tile);
   }
 }

@@ -15,6 +15,19 @@ export interface RecordOptions {
    * encoder's `transparent` color option.
    */
   bgOverride?: string | null;
+  /**
+   * If set, append one extra frame (the fully-settled state) with this
+   * duration after all animation frames. Used by the GIF "loop once" path:
+   * clients that ignore the Netscape loop-count extension will hold on the
+   * final frame for this many ms before looping, making the GIF read as
+   * "play once" in practice. 30 000 ms (30 s) is a reasonable default.
+   */
+  holdMs?: number;
+  /**
+   * When true, each frame is cropped to the bezel bounds (no surrounding
+   * margin). Forwarded to `renderFrame`. Used by transparent GIF export.
+   */
+  crop?: boolean;
 }
 
 /**
@@ -41,9 +54,17 @@ export async function recordAnimation(
 
   for (let i = 0; i < frameCount; i++) {
     const t = i * frameMs;
-    renderFrame(canvas, spec, timeline, t, opts.scale, { bgOverride: opts.bgOverride });
+    renderFrame(canvas, spec, timeline, t, opts.scale, { bgOverride: opts.bgOverride, crop: opts.crop });
     await sink.add(canvas, frameMs);
     sink.onProgress?.((i + 1) / frameCount);
+  }
+
+  if (opts.holdMs) {
+    // Re-render at totalMs (guaranteed fully settled) so clients that ignore
+    // the GIF Netscape loop-count extension hold on the final frame for
+    // holdMs before looping — making "loop once" GIFs read as play-once.
+    renderFrame(canvas, spec, timeline, timeline.totalMs, opts.scale, { bgOverride: opts.bgOverride, crop: opts.crop });
+    await sink.add(canvas, opts.holdMs);
   }
 
   return sink.finish();

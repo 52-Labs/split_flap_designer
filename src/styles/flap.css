@@ -186,6 +186,15 @@
 }
 .lab-mq.is-animated .lab-mq-dot:has(.lab-flap)::after { content: none !important; }
 
+/* Custom-hex accent: the dot lands on the Gate52Tile font's backtick
+   glyph — a blank split-flap tile whose fill follows the current
+   `color` — so we tint it to the custom accent. PUA spin glyphs ignore
+   `color` (their colors are baked into the font), so the spin still
+   reads as a rainbow cycle. */
+.lab-mq.is-animated .lab-mq-dot {
+  color: var(--app-accent);
+}
+
 /* Focus ring for keyboard users on tab-flippable marquees. */
 .lab-mq.is-animated[tabindex]:focus-visible {
   outline: 2px solid var(--app-accent);

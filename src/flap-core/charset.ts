@@ -39,16 +39,27 @@ export const COLOR_TILE_GLYPHS: readonly string[] = [
 ];
 
 /**
- * Resolve the spec to the PUA glyph the colored dot should LAND on,
- * or `null` if the dot has no font-glyph form (custom-hex accent, or
- * dot === 'none'). Shared by the DOM renderer, the canvas renderer,
+ * The Gate52Tile font renders backtick as a blank (uncolored) split-flap
+ * tile — same tile geometry as a colored PUA glyph, but takes its fill
+ * from the current CSS `color` (canvas: fillStyle). We use it as the
+ * landing glyph for custom-hex accents so the dot reads as a real flap
+ * tinted to any hex, instead of a flat CSS background square.
+ */
+export const BLANK_TILE_GLYPH = '`';
+
+/**
+ * Resolve the spec to the glyph the colored dot should LAND on, or `null`
+ * if no dot should animate (dot === 'none'). For named accents and gold
+ * this is a PUA glyph whose color is baked into the font; for custom-hex
+ * accents this is the backtick "blank tile" glyph, which renderers tint
+ * to the custom color. Shared by the DOM renderer, the canvas renderer,
  * and the dot-timeline builder so they all agree on the final state.
  */
 export function dotGlyphForSpec(spec: MarqueeSpec): string | null {
   if (spec.dot === 'none') return null;
   if (spec.dot === 'gold') return APP_GLYPHS.gold;
   if (typeof spec.accent === 'string') return APP_GLYPHS[spec.accent];
-  return null;
+  return BLANK_TILE_GLYPH;
 }
 
 /**

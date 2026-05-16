@@ -51,7 +51,7 @@ export function ExportPanel({ spec }: Props) {
   const [fps, setFps]       = useState<'24'|'30'|'60'>('30');
   const [scale, setScale]   = useState<'1'|'2'|'3'>('2');
   const [loop, setLoop]     = useState<'once'|'loop'>('loop');
-  const [transparent, setTransparent] = useState(false);
+  const [transparent, setTransparent] = useState(true);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError]   = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -90,6 +90,10 @@ export function ExportPanel({ spec }: Props) {
           fps: Number(fps),
           scale: Number(scale),
           bgOverride: useTransparent ? TRANSPARENT_SENTINEL : undefined,
+          crop: useTransparent,
+          // GIF "loop once": append a 30-second settled hold frame so clients
+          // that ignore the Netscape loop-count block pause before looping.
+          holdMs: effective === 'gif' && loop === 'once' ? 30_000 : undefined,
         });
       }
       download(blob, filename(spec, ext));
