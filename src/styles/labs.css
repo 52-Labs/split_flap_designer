@@ -1,0 +1,1019 @@
+/* ============================================================================
+   52 LABS · Platform Design System
+   ----------------------------------------------------------------------------
+   Light-first design tokens & components for the 52 Labs app suite
+   (Beacon, Radar, Penn, Minnow, Contracts, Trackr, Breaker, Counts).
+
+   Tuned for dense, paper-on-ink reading environments running 8+ hours a
+   day. Dark mode is a variant, NOT the primary surface.
+
+   Type system is locked: 52 Labs Display for headlines, 52 Labs Tile for
+   the split-flap marquee, Barlow for body. No other faces.
+============================================================================ */
+
+/* ── 52 Labs Display — clean condensed bold sans, the headline voice.
+   woff2 → woff → otf in that order so modern browsers grab the smallest
+   payload and older runtimes still fall back gracefully. */
+/* Back-compat alias for any earlier references */
+
+/* ── 52 Labs Tile — each glyph ships with its own black plate, white
+   character, and hinge line baked in. Used only inside .lab-mq. */
+
+/* ── Body — Barlow. Regular through ExtraBold + italic. */
+
+/* ============================================================================
+   TOKENS — LIGHT (the base mode)
+============================================================================ */
+:root {
+  /* ── Surface stack: warm paper canvas, pure card, brand ink ─────────── */
+  --lab-canvas:       #F4F2EC;   /* App body — warm paper wash */
+  --lab-canvas-soft:  #EFECE4;   /* Inset wells, section bands */
+  --lab-card:         #FFFFFF;   /* Card / data surface */
+  --lab-card-alt:     #FAF8F3;   /* Row stripes, sub-card alt */
+  --lab-paper:        #F5F3EE;   /* Brand paper — inline pills, KPI fills */
+
+  /* Ink — warm-cool neutrals tuned for warm paper. */
+  --lab-ink:          #0A0A0A;
+  --lab-ink-2:        #2A2A2A;
+  --lab-ink-3:        #5C5A57;
+  --lab-ink-4:        #87847F;
+  --lab-ink-5:        #B5B1A8;
+
+  /* Hairlines — warm grey, never pure black. */
+  --lab-rule:         rgba(10,10,10,0.07);
+  --lab-rule-strong:  rgba(10,10,10,0.13);
+  --lab-rule-soft:    rgba(10,10,10,0.04);
+
+  /* The brand accent — Labs Yellow. Preserved across every variant. */
+  --lab-gold:         #FFE000;   /* PMS Yellow 012 C · the signature */
+  --lab-gold-edge:    #E6CA00;   /* Borders, ring */
+  --lab-gold-wash:    #FFF7C2;   /* Selection / active row */
+  --lab-gold-ink:     #6E5A00;   /* Text-safe derivative */
+
+  /* Status — derived from light editorial palette */
+  --lab-ok-ink:   #166B45; --lab-ok-bg:   #E6F3EC; --lab-ok-edge:   #B8DCC6;
+  --lab-warn-ink: #8A5A0B; --lab-warn-bg: #FBF0D6; --lab-warn-edge: #ECD7A1;
+  --lab-bad-ink:  #99231A; --lab-bad-bg:  #FBE7E4; --lab-bad-edge:  #ECC1BB;
+  --lab-info-ink: #1F4FB5; --lab-info-bg: #E5EDFB; --lab-info-edge: #BCCDF0;
+  --lab-mute-ink: #4B4944; --lab-mute-bg: #EDEAE3; --lab-mute-edge: #D6D2C8;
+
+  /* App accents — one hue per app. OKLCH-banded so a stacked chart
+     using them reads as one family. */
+  --lab-app-beacon:    #0E8E96;  /* teal     · Analytics */
+  --lab-app-radar:     #7B5BC4;  /* lilac    · Research */
+  --lab-app-penn:      #3551B2;  /* indigo   · AI Agent */
+  --lab-app-contracts: #DF5849;  /* coral    · Contract review */
+  --lab-app-minnow:    #4C5566;  /* slate    · Deal sheets */
+  --lab-app-trackr:    #E5AE00;  /* yellow   · Email reporting */
+  --lab-app-breaker:   #8C8530;  /* olive    · Booking guardrails */
+  --lab-app-counts:    #166B45;  /* moss     · Reconciliation */
+  /* Back-compat alias — old digest references resolve to trackr. */
+  --lab-app-digest:    var(--lab-app-trackr);
+
+  /* Default accent (overridden inside [data-app]) */
+  --app-accent:        var(--lab-app-beacon);
+  --app-accent-wash:   color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --app-accent-soft:   color-mix(in srgb, var(--app-accent) 22%, transparent);
+
+  /* Spacing — 4/8/12/16/24/32/48/64 */
+  --lab-1: 4px;  --lab-2: 8px;  --lab-3: 12px; --lab-4: 16px;
+  --lab-5: 24px; --lab-6: 32px; --lab-7: 48px; --lab-8: 64px;
+
+  /* Radii — rectangular, direct */
+  --lab-r-0: 0;
+  --lab-r-1: 2px;
+  --lab-r-2: 4px;
+  --lab-r-3: 6px;
+
+  /* Type stacks — LOCKED */
+  --lab-font-display: '52 Labs Display', '52 Display', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --lab-font-tile:    '52 Labs Tile', '52 Tile', 'Courier New', monospace;
+  --lab-font-body:    'Barlow', -apple-system, 'Segoe UI', sans-serif;
+  --lab-font-mono:    'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+  /* Email-safe fallbacks (no web fonts — Arial Narrow for display, Arial for body) */
+  --lab-font-display-email: 'Arial Narrow', Arial, 'Helvetica Neue', sans-serif;
+  --lab-font-body-email:    Arial, 'Helvetica Neue', Helvetica, sans-serif;
+
+  /* Shadows — almost none. The system is graphic, not glossy. */
+  --lab-shadow-card: 0 1px 0 rgba(10,10,10,0.04), 0 1px 2px rgba(10,10,10,0.03);
+  --lab-shadow-pop:  0 8px 32px -10px rgba(10,10,10,0.22), 0 2px 6px rgba(10,10,10,0.04);
+
+  /* Motion */
+  --lab-t-fast: 120ms ease-out;
+  --lab-t-base: 200ms ease-out;
+}
+
+/* ── Per-app accent presets — set on the app shell ──────────────────────── */
+[data-app="beacon"]    { --app-accent: var(--lab-app-beacon); }
+[data-app="radar"]     { --app-accent: var(--lab-app-radar); }
+[data-app="penn"]      { --app-accent: var(--lab-app-penn); }
+[data-app="contracts"] { --app-accent: var(--lab-app-contracts); }
+[data-app="minnow"]    { --app-accent: var(--lab-app-minnow); }
+[data-app="trackr"]    { --app-accent: var(--lab-app-trackr); }
+[data-app="digest"]    { --app-accent: var(--lab-app-trackr); } /* alias */
+[data-app="breaker"]   { --app-accent: var(--lab-app-breaker); }
+[data-app="counts"]    { --app-accent: var(--lab-app-counts); }
+/* New apps */
+[data-app="terminal"]  { --app-accent: var(--lab-app-minnow); }
+[data-app="union"]     { --app-accent: var(--lab-app-counts); }
+[data-app="dispatch"]  { --app-accent: var(--lab-app-breaker); }
+[data-app="signal"]    { --app-accent: var(--lab-app-contracts); }
+
+/* ── Dark mode variant — opt-in via [data-mode="dark"] ───────────────────
+   Dark mode exists for marketing, the decked story, and "now playing"
+   surfaces. It is NOT the working surface of any 52 Labs app. */
+[data-mode="dark"] {
+  --lab-canvas:       #0A0A0A;
+  --lab-canvas-soft:  #111111;
+  --lab-card:         #1A1A1A;
+  --lab-card-alt:     #222222;
+  --lab-paper:        #1A1A1A;
+
+  --lab-ink:          #F5F3EE;
+  --lab-ink-2:        rgba(245,243,238,0.85);
+  --lab-ink-3:        rgba(245,243,238,0.65);
+  --lab-ink-4:        rgba(245,243,238,0.45);
+  --lab-ink-5:        rgba(245,243,238,0.25);
+
+  --lab-rule:         rgba(245,243,238,0.08);
+  --lab-rule-strong:  rgba(245,243,238,0.18);
+  --lab-rule-soft:    rgba(245,243,238,0.04);
+
+  --lab-gold-wash:    rgba(255,224,0,0.10);
+}
+
+/* ============================================================================
+   BASE
+============================================================================ */
+.lab, .lab-app {
+  background: var(--lab-canvas);
+  color: var(--lab-ink-2);
+  font-family: var(--lab-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+.lab ::selection { background: var(--lab-gold); color: var(--lab-ink); }
+
+/* ============================================================================
+   THE MARQUEE — universal nameplate
+   ----------------------------------------------------------------------------
+   Gate 52 Tile glyphs already render with their own black plate + hinge line.
+   So a marquee is just text in `52 Tile`, sitting inside a black bezel,
+   with an optional leading colored "dot" tile for the app's accent.
+============================================================================ */
+.lab-mq {
+  --mq-tile: 30px;          /* per-tile width/height */
+  --mq-pad:  3px;           /* bezel padding */
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: var(--mq-pad);
+  background: #0A0A0A;
+  border-radius: 4px;
+  user-select: none;
+  position: relative;
+  isolation: isolate;
+}
+.lab-mq.sm { --mq-tile: 22px; --mq-pad: 2px; }
+.lab-mq.lg { --mq-tile: 42px; --mq-pad: 4px; }
+.lab-mq.xl { --mq-tile: 60px; --mq-pad: 5px; }
+
+.lab-mq .lab-mq-text {
+  font-family: var(--lab-font-tile);
+  font-size: var(--mq-tile);
+  line-height: var(--mq-tile);
+  color: #F5F3EE;
+  letter-spacing: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  text-transform: uppercase;
+  height: var(--mq-tile);
+  /* The Tile font draws each white character ~4% above its em-box
+     center (the white plate is top-biased inside the glyph cell), so a
+     mathematically-centered text element reads visually high next to
+     the perfectly-square dot tile. Nudge the text down 0.04em to put
+     the visible character on the same horizon as the dot. */
+  transform: translateY(0.04em);
+}
+
+/* The accent dot — a single colored tile in the app hue. */
+.lab-mq .lab-mq-dot {
+  display: inline-block;
+  width: var(--mq-tile);
+  height: var(--mq-tile);
+  background: var(--app-accent);
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 1px;
+  margin-right: 2px;
+}
+.lab-mq .lab-mq-dot::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1px;
+  background: rgba(0,0,0,0.35);
+  transform: translateY(-0.5px);
+}
+.lab-mq .lab-mq-dot.gold { background: var(--lab-gold); }
+.lab-mq .lab-mq-dot.chev::before {
+  content: "›";
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--lab-font-display);
+  font-weight: 800;
+  color: #0A0A0A;
+  font-size: calc(var(--mq-tile) * 0.7);
+  line-height: 1;
+}
+
+/* ============================================================================
+   TYPOGRAPHY ROLES
+============================================================================ */
+.lab-eyebrow {
+  font-family: var(--lab-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--lab-ink-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.lab-eyebrow::before {
+  content: "";
+  width: 24px; height: 2px;
+  background: var(--lab-gold);
+  flex-shrink: 0;
+}
+.lab-eyebrow.bare::before { display: none; }
+
+.lab-title {
+  font-family: var(--lab-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.98;
+  color: var(--lab-ink);
+  margin: 0;
+}
+.lab-title.xl { font-size: 96px; letter-spacing: -0.02em; }
+.lab-title.lg { font-size: 64px; letter-spacing: -0.015em; }
+.lab-title.md { font-size: 40px; }
+.lab-title.sm { font-size: 26px; letter-spacing: 0.005em; }
+
+.lab-section-head {
+  font-family: var(--lab-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--lab-ink-3);
+}
+
+.lab-body {
+  font-family: var(--lab-font-body);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--lab-ink-3);
+  line-height: 1.6;
+}
+.lab-body.lg { font-size: 17px; line-height: 1.55; }
+.lab-body.sm { font-size: 13px; line-height: 1.55; }
+.lab-body strong { color: var(--lab-ink); font-weight: 600; }
+.lab-body a { color: var(--lab-ink); text-underline-offset: 3px; }
+
+.lab-meta {
+  font-family: var(--lab-font-body);
+  font-size: 12px;
+  color: var(--lab-ink-4);
+}
+
+.lab-num {
+  font-family: var(--lab-font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink);
+}
+.lab-num.kpi    { font-size: 40px; line-height: 1; }
+.lab-num.kpi-lg { font-size: 64px; line-height: 1; letter-spacing: -0.01em; }
+.lab-num.kpi-xl { font-size: 96px; line-height: 1; letter-spacing: -0.015em; }
+.lab-num .unit { font-size: 0.45em; color: var(--lab-ink-4); margin-left: 4px; font-weight: 600; }
+
+.lab-mono {
+  font-family: var(--lab-font-mono);
+  font-feature-settings: "tnum" 1;
+  font-size: 12.5px;
+}
+
+/* ============================================================================
+   GOLD RULE — preserved
+============================================================================ */
+.lab-rule {
+  display: block;
+  width: 56px; height: 3px;
+  background: var(--lab-gold);
+  border: 0; margin: 0;
+}
+.lab-rule.thin { height: 2px; width: 40px; }
+.lab-rule.long { width: 100%; height: 1px; background: var(--lab-rule); }
+
+/* ============================================================================
+   CARDS
+============================================================================ */
+.lab-card {
+  background: var(--lab-card);
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-r-3);
+  box-shadow: var(--lab-shadow-card);
+}
+.lab-card.flat   { box-shadow: none; }
+.lab-card.tinted { background: var(--lab-paper); }
+.lab-card.inset  { background: var(--lab-canvas-soft); border-color: transparent; box-shadow: none; }
+
+.lab-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--lab-rule);
+}
+.lab-card-head h3 {
+  font-family: var(--lab-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--lab-ink);
+  margin: 0;
+}
+.lab-card-body { padding: 18px; }
+.lab-card-body.flush { padding: 0; }
+
+/* KPI tile — the dashboard workhorse. Number → rule → label. */
+.lab-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  background: var(--lab-card);
+  border: 1px solid var(--lab-rule);
+  border-radius: var(--lab-r-3);
+  position: relative;
+}
+.lab-kpi .lab-kpi-num {
+  font-family: var(--lab-font-display);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--lab-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+.lab-kpi .lab-kpi-num .unit { font-size: 0.45em; color: var(--lab-ink-4); margin-left: 4px; font-weight: 600; }
+.lab-kpi .lab-kpi-label {
+  font-family: var(--lab-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--lab-ink-4);
+}
+.lab-kpi .lab-kpi-delta {
+  font-family: var(--lab-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lab-ok-ink);
+  font-variant-numeric: tabular-nums;
+}
+.lab-kpi .lab-kpi-delta.down { color: var(--lab-bad-ink); }
+.lab-kpi::after {
+  content: "";
+  position: absolute;
+  left: 20px; bottom: 18px;
+  width: 28px; height: 2px;
+  background: var(--lab-gold);
+}
+.lab-kpi.tic-accent::after { background: var(--app-accent); }
+.lab-kpi.no-tic::after { display: none; }
+.lab-kpi.compact { padding: 14px 16px; gap: 6px; }
+.lab-kpi.compact .lab-kpi-num { font-size: 30px; }
+
+/* ============================================================================
+   BUTTONS
+============================================================================ */
+.lab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--lab-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 9px 14px;
+  border-radius: var(--lab-r-2);
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: transparent;
+  color: var(--lab-ink);
+  line-height: 1;
+  white-space: nowrap;
+  transition: background var(--lab-t-fast), border-color var(--lab-t-fast), color var(--lab-t-fast);
+}
+.lab-btn:focus-visible { outline: 2px solid var(--lab-gold); outline-offset: 2px; }
+.lab-btn.primary { background: var(--lab-ink); color: var(--lab-paper); border-color: var(--lab-ink); }
+.lab-btn.primary:hover { background: #1d1d1d; }
+.lab-btn.ghost { background: var(--lab-card); border-color: var(--lab-rule-strong); color: var(--lab-ink); }
+.lab-btn.ghost:hover { background: var(--lab-paper); }
+.lab-btn.accent { background: var(--lab-gold); color: var(--lab-ink); border-color: var(--lab-gold-edge); }
+.lab-btn.accent:hover { background: var(--lab-gold-edge); }
+.lab-btn.danger { background: var(--lab-card); color: var(--lab-bad-ink); border-color: var(--lab-bad-edge); }
+.lab-btn.danger:hover { background: var(--lab-bad-bg); }
+.lab-btn.quiet { padding: 7px 10px; color: var(--lab-ink-3); }
+.lab-btn.quiet:hover { background: var(--lab-paper); color: var(--lab-ink); }
+.lab-btn.sm { font-size: 12px; padding: 7px 10px; }
+.lab-btn.lg { font-size: 14px; padding: 12px 18px; }
+
+/* ============================================================================
+   CHIPS · TAGS · FLAGS
+============================================================================ */
+.lab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--lab-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--lab-mute-bg);
+  color: var(--lab-mute-ink);
+  border: 1px solid var(--lab-mute-edge);
+  font-variant-numeric: tabular-nums;
+}
+.lab-chip.ok   { background: var(--lab-ok-bg);   color: var(--lab-ok-ink);   border-color: var(--lab-ok-edge); }
+.lab-chip.warn { background: var(--lab-warn-bg); color: var(--lab-warn-ink); border-color: var(--lab-warn-edge); }
+.lab-chip.bad  { background: var(--lab-bad-bg);  color: var(--lab-bad-ink);  border-color: var(--lab-bad-edge); }
+.lab-chip.info { background: var(--lab-info-bg); color: var(--lab-info-ink); border-color: var(--lab-info-edge); }
+.lab-chip.gold { background: var(--lab-gold-wash); color: var(--lab-gold-ink); border-color: var(--lab-gold-edge); }
+.lab-chip .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; opacity: 0.85; }
+
+.lab-tag {
+  font-family: var(--lab-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 4px 9px 3px;
+  border-radius: 2px;
+  background: var(--lab-paper);
+  color: var(--lab-ink-3);
+  border: 1px solid var(--lab-rule-strong);
+  display: inline-block;
+  line-height: 1.2;
+}
+.lab-tag.solid  { background: var(--lab-ink);  color: var(--lab-paper); border-color: var(--lab-ink); }
+.lab-tag.accent { background: var(--app-accent-wash); color: var(--app-accent); border-color: var(--app-accent-soft); }
+.lab-tag.gold   { background: var(--lab-gold); color: var(--lab-ink); border-color: var(--lab-gold-edge); }
+
+/* ============================================================================
+   FORMS
+============================================================================ */
+.lab-input, .lab-select, .lab-textarea {
+  width: 100%;
+  font-family: var(--lab-font-body);
+  font-size: 14px;
+  color: var(--lab-ink);
+  background: var(--lab-card);
+  border: 1px solid var(--lab-rule-strong);
+  border-radius: var(--lab-r-2);
+  padding: 9px 12px;
+  line-height: 1.4;
+  transition: border-color var(--lab-t-fast), box-shadow var(--lab-t-fast);
+}
+.lab-input:focus, .lab-select:focus, .lab-textarea:focus {
+  outline: none;
+  border-color: var(--lab-ink);
+  box-shadow: 0 0 0 3px var(--lab-gold-wash);
+}
+.lab-input::placeholder { color: var(--lab-ink-5); }
+
+.lab-label {
+  font-family: var(--lab-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--lab-ink-4);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.lab-toggle {
+  --tw: 36px; --th: 20px;
+  position: relative;
+  width: var(--tw); height: var(--th);
+  background: var(--lab-rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--lab-t-base);
+  display: inline-block;
+}
+.lab-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(10,10,10,0.2);
+  transition: transform var(--lab-t-base);
+}
+.lab-toggle.on { background: var(--lab-ink); }
+.lab-toggle.on::after { transform: translateX(16px); }
+
+.lab-segments {
+  display: inline-flex;
+  background: var(--lab-paper);
+  border: 1px solid var(--lab-rule-strong);
+  border-radius: var(--lab-r-2);
+  padding: 2px;
+  gap: 2px;
+}
+.lab-seg {
+  font-family: var(--lab-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 11px;
+  background: transparent;
+  border: none;
+  color: var(--lab-ink-3);
+  cursor: pointer;
+  border-radius: 2px;
+}
+.lab-seg.active {
+  background: var(--lab-card);
+  color: var(--lab-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(10,10,10,0.05);
+}
+
+/* ============================================================================
+   TABS
+============================================================================ */
+.lab-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--lab-rule);
+  padding: 0 4px;
+}
+.lab-tab {
+  font-family: var(--lab-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lab-ink-3);
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  margin-bottom: -1px;
+  transition: color var(--lab-t-fast);
+}
+.lab-tab:hover { color: var(--lab-ink); }
+.lab-tab.active { color: var(--lab-ink); font-weight: 600; }
+.lab-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 14px; right: 14px;
+  bottom: 0;
+  height: 2px;
+  background: var(--app-accent);
+}
+
+/* ============================================================================
+   TABLES — dense data workhorse
+============================================================================ */
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--lab-font-body);
+  font-size: 13px;
+  color: var(--lab-ink-2);
+}
+.lab-table thead th {
+  font-family: var(--lab-font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--lab-ink-4);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--lab-rule-strong);
+  white-space: nowrap;
+  background: var(--lab-card);
+}
+.lab-table thead th.num { text-align: right; }
+.lab-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--lab-rule);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.lab-table tbody td.num { text-align: right; }
+.lab-table tbody td.strong { color: var(--lab-ink); font-weight: 600; }
+.lab-table tbody td.label { color: var(--lab-ink); font-weight: 500; }
+.lab-table tbody tr:hover td { background: var(--lab-card-alt); }
+.lab-table tbody tr.selected td { background: var(--lab-gold-wash); }
+.lab-table .num-neg { color: var(--lab-bad-ink); }
+.lab-table .num-pos { color: var(--lab-ok-ink); }
+.lab-table tfoot td {
+  padding: 12px 14px;
+  border-top: 2px solid var(--lab-ink);
+  background: var(--lab-paper);
+  font-weight: 600;
+  color: var(--lab-ink);
+  font-variant-numeric: tabular-nums;
+}
+.lab-table tfoot td.num { text-align: right; }
+
+/* ============================================================================
+   PROGRESS · BARS · MINI-CHARTS
+============================================================================ */
+.lab-progress {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+}
+.lab-progress .track {
+  flex: 1; height: 8px;
+  background: var(--lab-canvas-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.lab-progress .fill {
+  height: 100%;
+  background: var(--app-accent);
+  border-radius: 999px;
+  transition: width var(--lab-t-base);
+}
+.lab-progress.ok .fill   { background: var(--lab-ok-ink); }
+.lab-progress.warn .fill { background: var(--lab-warn-ink); }
+.lab-progress.bad .fill  { background: var(--lab-bad-ink); }
+.lab-progress .val {
+  font-family: var(--lab-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lab-ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 70px;
+  text-align: right;
+}
+
+.lab-bars { display: flex; flex-direction: column; gap: 10px; }
+.lab-bars .row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.lab-bars .row .label { font-size: 13px; color: var(--lab-ink-2); font-weight: 500; }
+.lab-bars .row .bar {
+  height: 8px;
+  background: var(--lab-canvas-soft);
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+}
+.lab-bars .row .bar > i {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--app-accent);
+  border-radius: 999px;
+}
+.lab-bars .row .val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lab-ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 60px;
+  text-align: right;
+}
+
+/* ============================================================================
+   APP SHELL — sidebar + topbar
+============================================================================ */
+.lab-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 560px;
+  background: var(--lab-canvas);
+  border: 1px solid var(--lab-rule-strong);
+  border-radius: var(--lab-r-3);
+  overflow: hidden;
+}
+.lab-nav {
+  background: var(--lab-card);
+  border-right: 1px solid var(--lab-rule);
+  padding: 18px 12px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.lab-nav-brand {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 2px 6px 14px;
+  border-bottom: 1px solid var(--lab-rule);
+  margin-bottom: 10px;
+}
+.lab-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--lab-r-2);
+  color: var(--lab-ink-3);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+}
+.lab-nav-item:hover { background: var(--lab-paper); color: var(--lab-ink); }
+.lab-nav-item.active {
+  background: var(--app-accent-wash);
+  color: var(--lab-ink);
+  font-weight: 600;
+}
+.lab-nav-item.active::before {
+  content: "";
+  position: absolute; left: -12px; top: 6px; bottom: 6px;
+  width: 3px;
+  background: var(--app-accent);
+  border-radius: 0 2px 2px 0;
+}
+.lab-nav-section {
+  font-family: var(--lab-font-display);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--lab-ink-4);
+  padding: 14px 10px 6px;
+  font-weight: 700;
+}
+.lab-topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px;
+  background: var(--lab-card);
+  border-bottom: 1px solid var(--lab-rule);
+}
+
+/* ============================================================================
+   ICONOGRAPHY — thin stroke, current color
+============================================================================ */
+.lab-i {
+  width: 16px; height: 16px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-i.lg { width: 20px; height: 20px; }
+
+/* ============================================================================
+   TRANSIT GRAMMAR
+   ----------------------------------------------------------------------------
+   A small wayfinding vocabulary borrowed from transit information design and
+   applied to the working surface. None of it shouts "subway" — it just gives
+   the system a quieter, route-oriented rhythm.
+
+   · .lab-bullet   line/route marker (colored disk · 1–2 char label)
+   · .lab-line     station-and-line progress for stepped journeys
+   · .lab-rule.ties  the gold rule re-cadenced as rail ties
+   · .lab-plate    numeric plate for IDs, platform numbers, version stamps
+   · .lab-corners.crop  hairline register-mark fiducials (opt-in / tweak)
+============================================================================ */
+
+/* ── Line bullet — the route marker.
+   A colored disk in the display face, set in --app-accent. The single
+   most-reused identity mark across the suite. Pairs with the marquee:
+   the marquee is the nameplate, the bullet is the line color. */
+.lab-bullet {
+  --bullet-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bullet-size);
+  height: var(--bullet-size);
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: #FFFFFF;
+  font-family: var(--lab-font-display);
+  font-weight: 800;
+  font-size: calc(var(--bullet-size) * 0.5);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  user-select: none;
+  text-align: center;
+}
+.lab-bullet.xs { --bullet-size: 14px; font-weight: 700; }
+.lab-bullet.sm { --bullet-size: 18px; }
+.lab-bullet.lg { --bullet-size: 32px; }
+.lab-bullet.xl { --bullet-size: 44px; font-size: 18px; }
+
+.lab-bullet.outline {
+  background: transparent;
+  color: var(--app-accent);
+  box-shadow: inset 0 0 0 2px var(--app-accent);
+}
+.lab-bullet.gold  { background: var(--lab-gold);  color: var(--lab-ink); }
+.lab-bullet.ink   { background: var(--lab-ink);   color: var(--lab-paper); }
+.lab-bullet.paper { background: var(--lab-paper); color: var(--lab-ink); box-shadow: inset 0 0 0 1px var(--lab-rule-strong); }
+
+/* Per-app overrides — for the few accents where white-on-color fails contrast. */
+[data-app="trackr"]  .lab-bullet:not(.outline):not(.gold):not(.ink):not(.paper) { color: var(--lab-ink); }
+[data-app="breaker"] .lab-bullet:not(.outline):not(.gold):not(.ink):not(.paper) { color: var(--lab-ink); }
+
+/* ── Station-and-line — a stepped track with stops.
+   Use only where a thing has discrete stages: a multi-step action, a
+   record's lineage across apps, a phased rollout. Continuous metrics
+   stay on .lab-progress. */
+.lab-line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  padding: 6px 0 26px;          /* room for the stop labels */
+  font-family: var(--lab-font-body);
+}
+.lab-line.bare { padding-bottom: 6px; }
+.lab-line.compact { padding: 0; }
+
+.lab-line .pt {
+  width: 12px; height: 12px;
+  border-radius: 999px;
+  background: var(--lab-card);
+  border: 2px solid var(--lab-rule-strong);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.lab-line .pt[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--lab-ink-4);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.lab-line.compact .pt[data-label]::after { display: none; }
+.lab-line .pt.done {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+}
+.lab-line .pt.done[data-label]::after { color: var(--lab-ink-3); }
+.lab-line .pt.now {
+  width: 14px; height: 14px;
+  background: var(--lab-card);
+  border-color: var(--app-accent);
+  border-width: 3px;
+  box-shadow: 0 0 0 4px var(--app-accent-wash);
+}
+.lab-line .pt.now[data-label]::after { color: var(--lab-ink); font-weight: 600; }
+
+.lab-line .seg {
+  flex: 1 1 0;
+  height: 2px;
+  background: var(--lab-rule-strong);
+  min-width: 24px;
+}
+.lab-line .seg.done { background: var(--app-accent); }
+
+/* Bullet variant: when a stop carries a route bullet (multi-app lineage),
+   the dot is replaced by a .lab-bullet and the segment height bumps up so
+   the line still feels like a single track. */
+.lab-line.bullets { padding: 12px 0 6px; }
+.lab-line.bullets .seg { background: var(--lab-rule-strong); }
+
+/* ── Rail-tie rule — the dotted/tied alternative to the solid gold bar.
+   Same role, transit cadence. Solid rule remains the default; the .ties
+   variant is opt-in for sections, dividers, and decorative rhythm. */
+.lab-rule.ties {
+  background: transparent;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--lab-gold) 0 4px,
+    transparent 4px 13px
+  );
+  background-size: 56px 100%;
+  background-repeat: no-repeat;
+  width: 56px;
+  height: 8px;
+}
+.lab-rule.ties.thin {
+  background-size: 40px 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--lab-gold) 0 3px,
+    transparent 3px 10px
+  );
+  width: 40px;
+  height: 6px;
+}
+.lab-rule.ties.long {
+  background: transparent;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--lab-rule-strong) 0 2px,
+    transparent 2px 10px
+  );
+  background-size: 100% 100%;
+  background-repeat: repeat-x;
+  width: 100%;
+  height: 4px;
+}
+
+/* ── Numeric plate — boxed display number, slightly wider than tall.
+   The transit-cab / platform-sign affordance for IDs, platform numbers,
+   version stamps, and ordinal numbering. Distinct from .lab-tag by
+   proportion (numeric, square-er) and intent (a stamped plate, not a
+   text label). */
+.lab-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--lab-font-display);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink);
+  background: transparent;
+  border: 1.5px solid var(--lab-ink);
+  border-radius: 2px;
+  padding: 5px 9px;
+  min-width: 32px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lab-plate.xs { font-size: 10px; padding: 3px 6px; min-width: 22px; border-width: 1px; letter-spacing: 0.06em; }
+.lab-plate.sm { font-size: 11px; padding: 4px 7px; min-width: 26px; border-width: 1px; }
+.lab-plate.lg { font-size: 18px; padding: 8px 14px; min-width: 52px; border-width: 2px; }
+.lab-plate.xl { font-size: 28px; padding: 12px 18px; min-width: 80px; border-width: 2px; letter-spacing: 0.02em; }
+
+.lab-plate.solid  { background: var(--lab-ink);   color: var(--lab-paper); border-color: var(--lab-ink); }
+.lab-plate.gold   { background: var(--lab-gold);  color: var(--lab-ink);   border-color: var(--lab-gold-edge); }
+.lab-plate.paper  { background: var(--lab-paper); color: var(--lab-ink);   border-color: var(--lab-rule-strong); }
+.lab-plate.accent { color: var(--app-accent); border-color: var(--app-accent); }
+.lab-plate.muted  { color: var(--lab-ink-4);  border-color: var(--lab-rule-strong); }
+
+/* ============================================================================
+   DECORATIVE — grid + corner ticks
+============================================================================ */
+.lab-grid-bg {
+  background-image:
+    linear-gradient(var(--lab-rule-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lab-rule-soft) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.lab-corners { position: relative; }
+.lab-corners::before, .lab-corners::after {
+  content: "";
+  position: absolute;
+  width: 14px; height: 14px;
+  border: 2px solid var(--lab-gold);
+}
+.lab-corners::before { top: -1px; left: -1px;     border-right: 0; border-bottom: 0; }
+.lab-corners::after  { bottom: -1px; right: -1px; border-left: 0;  border-top: 0; }
+
+/* Register-mark (crop) variant — hairline transit-signage fiducials.
+   Per-element opt-in via .lab-corners.crop, or document-wide via the
+   [data-crop-corners="on"] tweak. */
+.lab-corners.crop::before,
+.lab-corners.crop::after,
+[data-crop-corners="on"] .lab-corners::before,
+[data-crop-corners="on"] .lab-corners::after {
+  width: 12px; height: 12px;
+  border-width: 1px;
+  border-color: var(--lab-ink-4);
+}
+.lab-corners.crop::before,
+[data-crop-corners="on"] .lab-corners::before { top: 5px;    left: 5px; }
+.lab-corners.crop::after,
+[data-crop-corners="on"] .lab-corners::after  { bottom: 5px; right: 5px; }

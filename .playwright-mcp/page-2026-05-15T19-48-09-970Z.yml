@@ -1,0 +1,153 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: Motion · Marquee
+      - heading "Split-flap builder." [level=1] [ref=e7]:
+        - text: Split-flap
+        - text: builder.
+  - generic [ref=e8]:
+    - complementary [ref=e9]:
+      - generic [ref=e10]:
+        - generic [ref=e11]: 01 · MESSAGE
+        - heading "Text" [level=3] [ref=e12]
+        - generic [ref=e13]:
+          - generic [ref=e14]:
+            - generic [ref=e15]: String
+            - generic [ref=e16]: 6 chars
+          - textbox "String" [ref=e17]: BEACON
+        - generic [ref=e18]:
+          - generic [ref=e19]:
+            - generic [ref=e20]: Length (tiles)
+            - generic [ref=e21]: "6"
+          - slider [ref=e22] [cursor=pointer]: "6"
+      - generic [ref=e23]:
+        - generic [ref=e24]: 02 · TILE
+        - heading "Look" [level=3] [ref=e25]
+        - generic [ref=e26]:
+          - generic [ref=e27]: Size
+          - generic [ref=e28]:
+            - button "SM" [ref=e29] [cursor=pointer]
+            - button "MD" [ref=e30] [cursor=pointer]
+            - button "LG" [ref=e31] [cursor=pointer]
+            - button "XL" [ref=e32] [cursor=pointer]
+        - generic [ref=e33]:
+          - generic [ref=e34]: Dot
+          - generic [ref=e35]:
+            - button "PLAIN" [ref=e36] [cursor=pointer]
+            - button "CHEV" [ref=e37] [cursor=pointer]
+            - button "GOLD" [ref=e38] [cursor=pointer]
+            - button "NONE" [ref=e39] [cursor=pointer]
+        - generic [ref=e40]:
+          - generic [ref=e41]: Accent
+          - generic [ref=e42]:
+            - button "beacon" [ref=e43] [cursor=pointer]: B
+            - button "radar" [ref=e44] [cursor=pointer]: R
+            - button "penn" [ref=e45] [cursor=pointer]: P
+            - button "contracts" [ref=e46] [cursor=pointer]: C
+            - button "minnow" [ref=e47] [cursor=pointer]: M
+            - button "trackr" [ref=e48] [cursor=pointer]: T
+            - button "breaker" [ref=e49] [cursor=pointer]: B
+            - button "counts" [ref=e50] [cursor=pointer]: C
+            - button "gold" [ref=e51] [cursor=pointer]: G
+          - generic [ref=e52]:
+            - generic [ref=e53]: Custom hex
+            - textbox "#0E8E96" [ref=e54]
+      - generic [ref=e55]:
+        - generic [ref=e56]: 03 · MOTION
+        - heading "Timing" [level=3] [ref=e57]
+        - generic [ref=e58]:
+          - generic [ref=e59]:
+            - generic [ref=e60]: Animation length
+            - generic [ref=e61]: "5"
+          - slider [ref=e62] [cursor=pointer]: "5"
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - generic [ref=e65]: Rapid cycle
+            - generic [ref=e66]: 60 ms
+          - slider [ref=e67] [cursor=pointer]: "60"
+        - generic [ref=e68]:
+          - generic [ref=e69]:
+            - generic [ref=e70]: Landing flip
+            - generic [ref=e71]: 600 ms
+          - slider [ref=e72] [cursor=pointer]: "600"
+        - generic [ref=e73]:
+          - generic [ref=e74]:
+            - generic [ref=e75]: Entry delay
+            - generic [ref=e76]: 600 ms
+          - slider [ref=e77] [cursor=pointer]: "600"
+        - generic [ref=e78]:
+          - generic [ref=e79]:
+            - generic [ref=e80]: Stagger
+            - generic [ref=e81]: 0 ms
+          - slider [ref=e82] [cursor=pointer]: "0"
+        - generic [ref=e83]:
+          - button "Snappy" [ref=e84] [cursor=pointer]
+          - button "Default" [ref=e85] [cursor=pointer]
+          - button "Languid" [ref=e86] [cursor=pointer]
+        - generic [ref=e87]:
+          - generic [ref=e88]: Trigger
+          - generic [ref=e89]:
+            - button "ON LOAD" [ref=e90] [cursor=pointer]
+            - button "ON HOVER" [ref=e91] [cursor=pointer]
+            - button "MANUAL" [ref=e92] [cursor=pointer]
+      - generic [ref=e93]:
+        - generic [ref=e94]: 04 · STAGE
+        - heading "Background" [level=3] [ref=e95]
+        - generic [ref=e96]:
+          - button "PAPER" [ref=e97] [cursor=pointer]
+          - button "CARD" [ref=e98] [cursor=pointer]
+          - button "DARK" [ref=e99] [cursor=pointer]
+          - button "CUSTOM" [ref=e100] [cursor=pointer]
+    - main [ref=e101]:
+      - generic [ref=e102]:
+        - generic [ref=e105]: 
+        - generic [ref=e106]:
+          - generic [ref=e108]: B
+          - generic [ref=e110]: E
+          - generic [ref=e112]: A
+          - generic [ref=e114]: C
+          - generic [ref=e116]: O
+          - generic [ref=e118]: "N"
+      - button "▶ Replay" [ref=e119] [cursor=pointer]
+    - complementary [ref=e120]:
+      - generic [ref=e121]:
+        - generic [ref=e122]: 05 · EXPORT
+        - heading "Render" [level=3] [ref=e123]
+        - generic [ref=e124]:
+          - generic [ref=e125]: Format
+          - generic [ref=e126]:
+            - button "GIF" [ref=e127] [cursor=pointer]
+            - button "MP4" [ref=e128] [cursor=pointer]
+            - button "WEBM" [ref=e129] [cursor=pointer]
+            - button "PNG" [ref=e130] [cursor=pointer]
+        - generic [ref=e131]:
+          - generic [ref=e132]: FPS
+          - generic [ref=e133]:
+            - button "24" [ref=e134] [cursor=pointer]
+            - button "30" [ref=e135] [cursor=pointer]
+            - button "60" [ref=e136] [cursor=pointer]
+        - generic [ref=e137]:
+          - generic [ref=e138]: Scale
+          - generic [ref=e139]:
+            - button "1×" [ref=e140] [cursor=pointer]
+            - button "2×" [ref=e141] [cursor=pointer]
+            - button "3×" [ref=e142] [cursor=pointer]
+        - generic [ref=e143]:
+          - generic [ref=e144]: Loop
+          - generic [ref=e145]:
+            - button "ONCE" [ref=e146] [cursor=pointer]
+            - button "LOOP" [ref=e147] [cursor=pointer]
+        - generic [ref=e148]:
+          - generic [ref=e149]:
+            - generic [ref=e150]: Background
+            - switch "Background" [ref=e151] [cursor=pointer]
+          - generic [ref=e152]: Solid — uses the stage background
+        - button "Render →" [ref=e154] [cursor=pointer]
+        - generic [ref=e155]:
+          - button "Copy share URL" [ref=e156] [cursor=pointer]
+          - generic [ref=e157]: /?s=…
+  - contentinfo [ref=e158]:
+    - generic [ref=e159]:
+      - generic [ref=e160]: 52 Labs · Split-Flap Builder
+      - text: v0.1
+    - generic [ref=e163]: 52 LABS

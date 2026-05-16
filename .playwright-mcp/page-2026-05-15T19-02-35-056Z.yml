@@ -1,0 +1,147 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: Motion · Marquee
+      - heading "Flap builder." [level=1] [ref=e7]:
+        - text: Flap
+        - text: builder.
+    - paragraph [ref=e8]:
+      - text: Design a
+      - strong [ref=e9]: Gate52
+      - text: split-flap marquee and export it as a GIF or MP4. The look is locked to the 52 Labs system; the motion is the same four-half, two-phase flip the rest of the suite uses.
+  - generic [ref=e10]:
+    - complementary [ref=e11]:
+      - generic [ref=e12]:
+        - generic [ref=e13]: 01 · MESSAGE
+        - heading "Text" [level=3] [ref=e14]
+        - generic [ref=e15]:
+          - generic [ref=e16]:
+            - generic [ref=e17]: String
+            - generic [ref=e18]: 6 chars
+          - textbox "String" [ref=e19]: BEACON
+        - generic [ref=e20]:
+          - generic [ref=e21]:
+            - generic [ref=e22]: Length (tiles)
+            - generic [ref=e23]: "6"
+          - slider [ref=e24] [cursor=pointer]: "6"
+      - generic [ref=e25]:
+        - generic [ref=e26]: 02 · TILE
+        - heading "Look" [level=3] [ref=e27]
+        - generic [ref=e28]:
+          - generic [ref=e29]: Size
+          - generic [ref=e30]:
+            - button "SM" [ref=e31] [cursor=pointer]
+            - button "MD" [ref=e32] [cursor=pointer]
+            - button "LG" [ref=e33] [cursor=pointer]
+            - button "XL" [ref=e34] [cursor=pointer]
+        - generic [ref=e35]:
+          - generic [ref=e36]: Dot
+          - generic [ref=e37]:
+            - button "PLAIN" [ref=e38] [cursor=pointer]
+            - button "CHEV" [ref=e39] [cursor=pointer]
+            - button "GOLD" [ref=e40] [cursor=pointer]
+            - button "NONE" [ref=e41] [cursor=pointer]
+        - generic [ref=e42]:
+          - generic [ref=e43]: Accent
+          - generic [ref=e44]:
+            - button "beacon" [ref=e45] [cursor=pointer]: B
+            - button "radar" [ref=e46] [cursor=pointer]: R
+            - button "penn" [ref=e47] [cursor=pointer]: P
+            - button "contracts" [ref=e48] [cursor=pointer]: C
+            - button "minnow" [ref=e49] [cursor=pointer]: M
+            - button "trackr" [ref=e50] [cursor=pointer]: T
+            - button "breaker" [ref=e51] [cursor=pointer]: B
+            - button "counts" [ref=e52] [cursor=pointer]: C
+            - button "gold" [ref=e53] [cursor=pointer]: G
+          - generic [ref=e54]:
+            - generic [ref=e55]: Custom hex
+            - textbox "#0E8E96" [ref=e56]
+      - generic [ref=e57]:
+        - generic [ref=e58]: 03 · MOTION
+        - heading "Timing" [level=3] [ref=e59]
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - generic [ref=e62]: Rapid cycle
+            - generic [ref=e63]: 30 ms
+          - slider [ref=e64] [cursor=pointer]: "30"
+        - generic [ref=e65]:
+          - generic [ref=e66]:
+            - generic [ref=e67]: Landing flip
+            - generic [ref=e68]: 300 ms
+          - slider [ref=e69] [cursor=pointer]: "300"
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - generic [ref=e72]: Entry delay
+            - generic [ref=e73]: 350 ms
+          - slider [ref=e74] [cursor=pointer]: "350"
+        - generic [ref=e75]:
+          - generic [ref=e76]:
+            - generic [ref=e77]: Stagger
+            - generic [ref=e78]: 0 ms
+          - slider [ref=e79] [cursor=pointer]: "0"
+        - generic [ref=e80]:
+          - button "Snappy" [ref=e81] [cursor=pointer]
+          - button "Default" [ref=e82] [cursor=pointer]
+          - button "Languid" [ref=e83] [cursor=pointer]
+        - generic [ref=e84]:
+          - generic [ref=e85]: Trigger
+          - generic [ref=e86]:
+            - button "ON LOAD" [ref=e87] [cursor=pointer]
+            - button "ON HOVER" [ref=e88] [cursor=pointer]
+            - button "MANUAL" [ref=e89] [cursor=pointer]
+      - generic [ref=e90]:
+        - generic [ref=e91]: 04 · STAGE
+        - heading "Background" [level=3] [ref=e92]
+        - generic [ref=e93]:
+          - button "PAPER" [ref=e94] [cursor=pointer]
+          - button "CARD" [ref=e95] [cursor=pointer]
+          - button "DARK" [ref=e96] [cursor=pointer]
+          - button "CUSTOM" [ref=e97] [cursor=pointer]
+    - main [ref=e98]:
+      - generic [ref=e99]:
+        - generic [ref=e102]: 
+        - generic [ref=e103]:
+          - generic [ref=e105]: B
+          - generic [ref=e107]: E
+          - generic [ref=e109]: A
+          - generic [ref=e111]: C
+          - generic [ref=e113]: O
+          - generic [ref=e115]: "N"
+      - button "▶ Replay" [ref=e116] [cursor=pointer]
+    - complementary [ref=e117]:
+      - generic [ref=e118]:
+        - generic [ref=e119]: 05 · EXPORT
+        - heading "Render" [level=3] [ref=e120]
+        - generic [ref=e121]:
+          - generic [ref=e122]: Format
+          - generic [ref=e123]:
+            - button "GIF" [ref=e124] [cursor=pointer]
+            - button "MP4" [ref=e125] [cursor=pointer]
+            - button "WEBM" [ref=e126] [cursor=pointer]
+            - button "PNG" [ref=e127] [cursor=pointer]
+        - generic [ref=e128]:
+          - generic [ref=e129]: FPS
+          - generic [ref=e130]:
+            - button "24" [ref=e131] [cursor=pointer]
+            - button "30" [ref=e132] [cursor=pointer]
+            - button "60" [ref=e133] [cursor=pointer]
+        - generic [ref=e134]:
+          - generic [ref=e135]: Scale
+          - generic [ref=e136]:
+            - button "1×" [ref=e137] [cursor=pointer]
+            - button "2×" [ref=e138] [cursor=pointer]
+            - button "3×" [ref=e139] [cursor=pointer]
+        - generic [ref=e140]:
+          - generic [ref=e141]: Loop
+          - generic [ref=e142]:
+            - button "ONCE" [ref=e143] [cursor=pointer]
+            - button "LOOP" [ref=e144] [cursor=pointer]
+        - button "Render →" [ref=e146] [cursor=pointer]
+        - generic [ref=e147]:
+          - button "Copy share URL" [ref=e148] [cursor=pointer]
+          - generic [ref=e149]: /?s=…
+  - contentinfo [ref=e150]:
+    - generic [ref=e151]:
+      - generic [ref=e152]: 52 Labs · Split-Flap Builder
+      - text: v0.1
+    - generic [ref=e155]: 52 LABS
